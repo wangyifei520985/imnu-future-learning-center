@@ -567,32 +567,9 @@ FL.bindLauncher = function (root) {
   });
 };
 
-/* ---------------------------------------------------------------- 校徽（示意重绘，可替换为学校正式素材） */
-var _emblemSeq = 0;
+/* ---------------------------------------------------------------- 校徽 */
 FL.emblem = function (cls) {
-  var i = ++_emblemSeq;
-  return '<svg class="emblem' + (cls ? ' ' + cls : '') + '" viewBox="0 0 64 64" fill="none" aria-hidden="true">' +
-    '<defs>' +
-      '<path id="emA' + i + '" d="M11 32a21 21 0 0 1 42 0"/>' +
-      '<path id="emB' + i + '" d="M53 32a21 21 0 0 1-42 0"/>' +
-    '</defs>' +
-    '<circle cx="32" cy="32" r="30.4" stroke="currentColor" stroke-width="1.4"/>' +
-    '<circle cx="32" cy="32" r="26.3" stroke="currentColor" stroke-width=".55" opacity=".55"/>' +
-    '<text class="em-t" font-size="6.2" letter-spacing="1.2" fill="currentColor">' +
-      '<textPath href="#emA' + i + '" startOffset="50%" text-anchor="middle">内蒙古师范大学</textPath></text>' +
-    '<text class="em-t" font-size="3.3" letter-spacing=".85" fill="currentColor" opacity=".72">' +
-      '<textPath href="#emB' + i + '" startOffset="50%" text-anchor="middle">INNER MONGOLIA NORMAL UNIVERSITY</textPath></text>' +
-    '<g stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M32 15.4l2.1 3.7h-4.2z" fill="currentColor" stroke="none"/>' +
-      '<path d="M30.4 19.6h3.2v13.2h-3.2z"/>' +
-      '<path d="M28 23.6h8M27.6 27.2h8.8M29 30.6h5.2"/>' +
-      '<path d="M23.2 25.8v7M40.8 25.8v7"/>' +
-      '<path d="M21.6 27.8h3.2M39.2 27.8h3.2"/>' +
-      '<path d="M21.4 32.8h21.2"/>' +
-      '<path d="M18.8 40.2l5.4-4.2 4.6 3 4-4.6 4.2 4.4 4.6-3.2 5.2 4.6" opacity=".9"/>' +
-      '<path d="M19.8 43.8h24.4M22.6 46.8h18.8" opacity=".5"/>' +
-    '</g>' +
-  '</svg>';
+  return '<img class="emblem' + (cls ? ' ' + cls : '') + '" src="assets/logo-imnu.png" alt="" aria-hidden="true">';
 };
 
 /* ---------------------------------------------------------------- 外壳 */
