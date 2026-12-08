@@ -12,7 +12,7 @@ FL.data = {
   },
 
   user: {
-    student: { name: '苏日娜', initial: '苏', avatar: 'assets/avatar-student.png', meta: '2023 级 汉语言文学（师范）3 班', roleLabel: '学生' },
+    student: { name: '苏日娜', initial: '苏', avatar: 'assets/avatar-student.png?v=20261208b10', meta: '2023 级 汉语言文学（师范）3 班', roleLabel: '学生' },
     teacher: { name: '王雪峰', initial: '王', meta: '教育学院 · 课程负责人', roleLabel: '教师' },
     admin: { name: '赵明远', initial: '赵', meta: '教务处 · 教学运行', roleLabel: '管理者' }
   },
