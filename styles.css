@@ -159,7 +159,7 @@ img { display: block; max-width: 100%; }
 }
 .p2hero-img {
   position: absolute; inset: 0;
-  background: url('assets/portal-bg.jpg?v=20261208b12') center 26% / cover no-repeat;
+  background: url('assets/portal-bg.jpg?v=20261208b13') center top / cover no-repeat;
 }
 .p2hero-img::after {
   content: ''; position: absolute; inset: 0;
@@ -1001,7 +1001,7 @@ textarea.comment:focus { outline: 2px solid var(--cinnabar); outline-offset: 1px
   .p2app { min-height: 94px; gap: 10px; }
   .p2big { grid-template-columns: 1fr; gap: 10px; padding: 26px 0 30px; }
   .p2hero { min-height: 320px; }
-  .p2hero-img { background-position: center 30%; }
+  .p2hero-img { background-position: center top; }
   .crumb { display: none; }
 }
 @media (max-width: 560px) {
