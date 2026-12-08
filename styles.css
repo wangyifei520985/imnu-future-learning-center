@@ -159,7 +159,7 @@ img { display: block; max-width: 100%; }
 }
 .p2hero-img {
   position: absolute; inset: 0;
-  background: url('assets/portal-bg.jpg?v=20261208b11') center 26% / cover no-repeat;
+  background: url('assets/portal-bg.jpg?v=20261208b12') center 26% / cover no-repeat;
 }
 .p2hero-img::after {
   content: ''; position: absolute; inset: 0;
