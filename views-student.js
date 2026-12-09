@@ -2397,3 +2397,79 @@ FL.mount['student/home'] = function (root) {
   });
 };
 
+/* ============================================================ 教育实习 */
+FL.views['student/internship'] = function () {
+  var bases = FL.data.affiliates.hospitals;
+  var tasks = [
+    { title: '教育见习听课记录（第 6 周）', due: '2026-12-09', state: '待提交', cls: 'line' },
+    { title: '微格教学试讲 · 10 分钟片段', due: '2026-12-12', state: '待提交', cls: 'line' },
+    { title: '教学设计作业 · 《背影》第 2 课时', due: '2026-12-03', state: '已完成', cls: 'ok' },
+    { title: '教育实习心得（第一阶段）', due: '2026-11-28', state: '已完成', cls: 'ok' }
+  ];
+
+  return '<div class="page-head">' +
+      '<div><div class="eyebrow">考证 · 教育实践</div><h1>教育实习</h1></div>' +
+      '<div class="head-actions">' +
+        '<a class="btn" href="#/student/tasks">' + FL.icon('check') + '实习任务</a>' +
+        '<a class="btn primary" href="#/gateway">' + FL.icon('pin') + '进入教育实习双选</a>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="kpi-row" style="margin-bottom:16px">' +
+      '<div class="kpi"><div class="k-label">双选状态</div><div class="k-value" style="font-size:22px">已匹配</div><div class="k-foot">内蒙古师范大学附属中学</div></div>' +
+      '<div class="kpi"><div class="k-label">实习阶段</div><div class="k-value">第 6<small>周</small></div><div class="k-foot">教学实习 · 2026 秋季</div></div>' +
+      '<div class="kpi"><div class="k-label">任务完成</div><div class="k-value">4<small>/ 6 项</small></div><div class="k-foot">待提交 2 项</div></div>' +
+      '<div class="kpi"><div class="k-label">综合评分</div><div class="k-value">88<small>分</small></div><div class="k-foot">指导教师过程评价</div></div>' +
+    '</div>' +
+
+    '<div class="grid g-main" style="margin-bottom:16px;align-items:start">' +
+      '<div class="panel">' +
+        '<div class="panel-head"><h3>实习任务进度</h3><a class="btn ghost sm" href="#/student/tasks">全部任务</a></div>' +
+        '<div class="panel-body tight"><table class="tbl">' +
+          '<thead><tr><th>任务</th><th>截止时间</th><th>状态</th></tr></thead><tbody>' +
+          tasks.map(function (t) {
+            return '<tr><td><b style="font-weight:600">' + FL.esc(t.title) + '</b></td>' +
+              '<td class="num" style="color:var(--muted)">' + t.due + '</td>' +
+              '<td><span class="tag ' + t.cls + '">' + t.state + '</span></td></tr>';
+          }).join('') +
+        '</tbody></table></div>' +
+      '</div>' +
+
+      '<div class="panel">' +
+        '<div class="panel-head"><h3>实习安排</h3><span class="tag line">2026 秋季</span></div>' +
+        '<div class="list">' +
+          [['校内准备', '已完成', '11-10 — 11-14'], ['教育见习', '进行中', '11-17 — 12-12'],
+           ['教学实习', '进行中', '12-15 — 01-16'], ['实习总结', '未开始', '01-19 — 01-23']].map(function (x) {
+            return '<div class="list-item"><span class="tag ' + (x[1] === '已完成' ? 'ok' : 'line') + '">' + x[1] + '</span>' +
+              '<div class="li-main"><div class="li-title">' + x[0] + '</div><div class="li-sub">' + x[2] + '</div></div></div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="grid g-main" style="align-items:start">' +
+      '<div class="panel">' +
+        '<div class="panel-head"><h3>教育实习双选单位</h3><a class="btn ghost sm" href="#/gateway">双选管理</a></div>' +
+        '<div class="panel-body tight"><table class="tbl">' +
+          '<thead><tr><th>学校</th><th>盟市</th><th>类型</th><th>指导教师</th><th>特色方向</th></tr></thead><tbody>' +
+          bases.map(function (b) {
+            return '<tr><td><b style="font-weight:600">' + FL.esc(b.name) + '</b></td>' +
+              '<td>' + b.county + '</td><td><span class="tag sm line">' + b.type + '</span></td>' +
+              '<td class="num">' + b.teachers + '</td><td style="color:var(--muted)">' + b.focus + '</td></tr>';
+          }).join('') +
+        '</tbody></table></div>' +
+      '</div>' +
+
+      '<div class="panel">' +
+        '<div class="panel-head"><h3>过程性评价</h3><span class="tag ok">88 分</span></div>' +
+        '<div class="panel-body">' +
+          [['师德表现', 92], ['教学准备', 86], ['课堂实施', 84], ['反思改进', 88]].map(function (r) {
+            return '<div class="row" style="justify-content:space-between;padding:8px 0"><span>' + r[0] + '</span>' +
+              '<div style="display:flex;align-items:center;gap:8px"><div class="bar-track" style="width:110px"><i class="ok" style="width:' + r[1] + '%"></i></div>' +
+              '<b class="num">' + r[1] + '</b></div></div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+};
+
