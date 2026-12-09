@@ -190,7 +190,10 @@ FL.views.portal = function () {
             '<div class="p2emp-detail-sec"><div class="p2emp-detail-t"><b>主要就业单位</b><span>岗位记录</span></div><div id="empUnits" class="p2emp-units"></div></div>' +
           '</aside>' +
         '</div>' +
-        '<div class="p2emp-graph-wrap"><div class="p2emp-graph" id="empGraph" aria-label="地区、岗位与单位关联图谱"></div></div>' +
+        '<div class="p2emp-graph-wrap">' +
+          '<div class="p2emp-graph-axis"><span>就业地区</span><span>就业岗位</span><span>就业单位</span></div>' +
+          '<div class="p2emp-graph" id="empGraph" aria-label="地区、岗位与单位关联图谱"></div>' +
+        '</div>' +
       '</section>' +
       '<div class="p2pub">' +
         '<span>公开服务</span>' +
@@ -325,52 +328,90 @@ FL.bindEmploymentMap = function (root) {
   function renderGraph() {
     if (!graphChart) return;
     var row = selected();
-    var jobs = row.topJobs.slice(0, 6);
-    var units = row.topUnits.slice(0, 6);
-    var nodes = [{
-      id: 'region',
-      name: row.city,
-      x: 500,
-      y: 215,
-      symbolSize: 74,
-      category: 0,
-      itemStyle: { color: '#1b3f7a', borderColor: '#fff', borderWidth: 3 },
-      label: { color: '#fff', fontSize: 13, fontWeight: 600 }
-    }];
+    var rows = visible();
+    var jobs = {};
+    var units = {};
+    rows.forEach(function (item) {
+      item.topJobs.slice(0, 8).forEach(function (job) {
+        jobs[job.name] = jobs[job.name] || { name: job.name, value: 0, regions: [] };
+        jobs[job.name].value += job.value;
+        jobs[job.name].regions.push(item.city);
+      });
+      item.topUnits.slice(0, 8).forEach(function (unit) {
+        units[unit.name] = units[unit.name] || { name: unit.name, value: 0, regions: [] };
+        units[unit.name].value += unit.value;
+        units[unit.name].regions.push(item.city);
+      });
+    });
+    var jobList = Object.keys(jobs).map(function (key) { return jobs[key]; })
+      .sort(function (a, b) { return b.value - a.value; }).slice(0, 18);
+    var unitList = Object.keys(units).map(function (key) { return units[key]; })
+      .sort(function (a, b) { return b.value - a.value; }).slice(0, 18);
+    var regionY = function (i, n) { return 44 + i * (850 / Math.max(1, n - 1)); };
+    var sideY = function (i, n) { return 30 + i * (880 / Math.max(1, n - 1)); };
+    var nodes = rows.map(function (item, i) {
+      return {
+        id: 'region-' + item.city,
+        name: item.city,
+        x: 90,
+        y: regionY(i, rows.length),
+        symbol: 'roundRect',
+        symbolSize: [118, 34],
+        category: 0,
+        itemStyle: { color: item.city === row.city ? '#284f91' : '#4f88df', borderColor: '#fff', borderWidth: 1.5 },
+        label: { show: true, color: '#fff', fontSize: 10.5, fontWeight: 600 }
+      };
+    });
     var links = [];
-    jobs.forEach(function (job, i) {
+    jobList.forEach(function (job, i) {
       var id = 'job-' + i;
-      var y = 42 + i * 65;
       nodes.push({
         id: id,
         name: job.name,
-        x: 130 + (i % 2) * 50,
-        y: y,
-        symbolSize: Math.max(30, Math.min(50, 28 + job.value * 0.55)),
+        x: 480,
+        y: sideY(i, jobList.length),
+        symbol: 'roundRect',
+        symbolSize: [132, 32],
         category: 1,
-        label: { position: 'right', color: '#2c5a5d', fontSize: 10 }
+        itemStyle: { color: job.regions.indexOf(row.city) > -1 ? '#3e87e8' : '#dbeafb', borderColor: '#8ab5ee', borderWidth: 1 },
+        label: { show: true, color: job.regions.indexOf(row.city) > -1 ? '#fff' : '#31557d', fontSize: 10 }
       });
-      links.push({ source: id, target: 'region', lineStyle: { color: '#52a8a9', width: 1.2, opacity: 0.6 } });
+      job.regions.forEach(function (city) {
+        links.push({
+          source: 'region-' + city,
+          target: id,
+          lineStyle: { color: city === row.city ? '#5f9dea' : '#afc8e7', width: city === row.city ? 1.5 : 0.7, opacity: city === row.city ? 0.65 : 0.22 }
+        });
+      });
     });
-    units.forEach(function (unit, i) {
+    unitList.forEach(function (unit, i) {
       var id = 'unit-' + i;
       nodes.push({
         id: id,
         name: unit.name,
-        x: 870 - (i % 2) * 70,
-        y: 42 + i * 65,
-        symbolSize: Math.max(30, Math.min(50, 28 + unit.value * 0.55)),
+        x: 890,
+        y: sideY(i, unitList.length),
+        symbol: 'roundRect',
+        symbolSize: [174, 32],
         category: 2,
-        label: { position: 'left', color: '#36527a', fontSize: 10 }
+        itemStyle: { color: unit.regions.indexOf(row.city) > -1 ? '#eef5ff' : '#f7fafc', borderColor: unit.regions.indexOf(row.city) > -1 ? '#4e86d2' : '#cad8e7', borderWidth: 1 },
+        label: { show: true, color: unit.regions.indexOf(row.city) > -1 ? '#244b75' : '#627b94', fontSize: 9.5 }
       });
-      links.push({ source: id, target: 'region', lineStyle: { color: '#6c92c9', width: 1.2, opacity: 0.6 } });
+      unit.regions.forEach(function (city) {
+        links.push({
+          source: 'region-' + city,
+          target: id,
+          lineStyle: { color: city === row.city ? '#77a7dc' : '#c8d8e8', width: city === row.city ? 1.3 : 0.65, opacity: city === row.city ? 0.58 : 0.2 }
+        });
+      });
     });
     graphChart.setOption({
       animationDuration: 650,
       tooltip: {
         formatter: function (p) {
-          if (p.dataType === 'edge') return '关联';
-          return p.data.name + '<br>' + (p.data.category === 0 ? '核心地区' : p.data.category === 1 ? '就业岗位' : '就业单位');
+          if (p.dataType === 'edge') return '';
+          var cat = p.data.category === 0 ? '就业地区' : p.data.category === 1 ? '就业岗位' : '就业单位';
+          return p.data.name + '<br>' + cat;
         }
       },
       legend: {
@@ -393,7 +434,7 @@ FL.bindEmploymentMap = function (root) {
         roam: false,
         label: { show: true },
         lineStyle: { color: '#a9c5e2' },
-        emphasis: { focus: 'adjacency' }
+        emphasis: { focus: 'adjacency', lineStyle: { width: 2, opacity: 0.8 } }
       }]
     }, true);
   }
