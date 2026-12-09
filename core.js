@@ -134,6 +134,7 @@ FL.titles = {
   'teacher/coverage': ['考证与课程关联看板', '教学'],
   'teacher/mentoring': ['辅导学生考证进度', '教学'],
   'teacher/classes': ['教学班管理', '支持'],
+  'teacher/tasks': ['任务完成情况', '教学'],
   'teacher/research': ['科研导航', '支持'],
   'admin/home': ['个人工作台', '我的'],
   'admin/outcome': ['四类考试通过率总览', '治理'],

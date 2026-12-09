@@ -9,12 +9,12 @@ FL.views['teacher/home'] = function () {
   var studentCount = FL.data.classes.reduce(function (n, k) { return n + k.n; }, 0);
 
   var tasks = [
-    { t: '第 12 周《学习心理》教案草稿', due: '2026-12-09 截止', course: '《现代教育技术应用》', state: '待处理', cover: 'assets/covers/265870010.jpg' },
-    { t: '阅读教学设计批阅 · ' + pend.length + ' 份', due: '2026-12-10 截止', course: '《中国古代文学》', state: '待处理', cover: 'assets/covers/265863820.jpg' },
-    { t: '中学教资 · 学习心理补题', due: '2026-12-10 截止', course: '题库建设任务', state: '进行中', cover: 'assets/covers/266072892.jpg' },
-    { t: '班级薄弱考点教学复盘', due: '2026-12-12 截止', course: '2023 级汉语言文学 3 班', state: '待查看', cover: 'assets/covers/265947110.jpg' },
-    { t: '课程考点映射补充 · 5 个', due: '2026-12-16 截止', course: '《现代教育技术应用》', state: '待确认', cover: 'assets/covers/267387971.jpg' },
-    { t: '数字教材章节更新', due: '2026-12-05 截止', course: '《人工智能与教育》', state: '已完成', cover: 'assets/covers/266326028.jpg' }
+    { t: '教育见习听课记录（第 6 周）', due: '2026-12-09 截止', course: '2023 级汉语言文学 3 / 4 班', state: '已提交 82 / 98', cover: 'assets/covers/265870010.jpg' },
+    { t: '阅读教学设计 · 《背影》第 2 课时', due: '2026-12-10 截止', course: '2023 级汉语言文学 3 / 4 班', state: '已提交 94 / 98', cover: 'assets/covers/265863820.jpg' },
+    { t: '教资综合素质 · 材料分析专项', due: '2026-12-12 截止', course: '2023 级汉语言文学 3 / 4 班', state: '已提交 76 / 98', cover: 'assets/covers/266072892.jpg' },
+    { t: '微格教学试讲 · 10 分钟片段', due: '2026-12-15 截止', course: '2023 级汉语言文学 3 / 4 班', state: '进行中 41 / 98', cover: 'assets/covers/265947110.jpg' },
+    { t: '三笔字训练 · 粉笔字 20 字', due: '2026-12-18 截止', course: '2023 级汉语言文学 3 / 4 班', state: '已提交 88 / 98', cover: 'assets/covers/267387971.jpg' },
+    { t: '教育实习心得（第一阶段）', due: '2026-11-28 截止', course: '2023 级汉语言文学 3 / 4 班', state: '已完成 98 / 98', cover: 'assets/covers/266326028.jpg' }
   ];
 
   var apps = [
@@ -95,7 +95,7 @@ FL.views['teacher/home'] = function () {
         '</section>' +
 
         '<section class="wb-block">' +
-          '<div class="wb-block-h"><h3>我的任务</h3><a href="#/teacher/courses">更多' + FL.icon('arrow') + '</a></div>' +
+          '<div class="wb-block-h"><h3>我发布的任务</h3><a href="#/teacher/tasks">查看任务完成情况' + FL.icon('arrow') + '</a></div>' +
           '<div class="wb-tasks">' +
             tasks.map(function (k) {
               return '<div class="wb-task">' +
@@ -103,7 +103,7 @@ FL.views['teacher/home'] = function () {
                   '<div class="wb-task-b">' +
                     '<b>' + FL.esc(k.t) + '</b>' +
                     '<span class="wb-task-meta">' +
-                      '<i class="' + (k.state === '已完成' ? 'done' : 'todo') + '">' + k.state + '</i>' +
+                      '<i class="' + (k.state.indexOf('已完成') === 0 ? 'done' : 'todo') + '">' + k.state + '</i>' +
                       '<em>' + k.due + '</em>' +
                       '<u>' + FL.esc(k.course) + '</u>' +
                     '</span>' +
@@ -203,6 +203,79 @@ FL.mount['teacher/home'] = function (root) {
   send && send.addEventListener('click', function () {
     var ta = root.querySelector('.wb-input textarea');
     FL.toast(ta && ta.value.trim() ? '已发送给教研小助（演示）' : '请输入问题后再发送');
+  });
+};
+
+/* ============================================================ 我发布的任务 · 完成情况 */
+FL.views['teacher/tasks'] = function () {
+  var rows = [
+    { name: '教育见习听课记录（第 6 周）', type: '实践记录', cls: '2023 级汉语言文学 3 / 4 班', total: 98, submitted: 82, graded: 31, due: '2026-12-09', state: '进行中' },
+    { name: '阅读教学设计 · 《背影》第 2 课时', type: '教学设计', cls: '2023 级汉语言文学 3 / 4 班', total: 98, submitted: 94, graded: 62, due: '2026-12-10', state: '待批阅' },
+    { name: '教资综合素质 · 材料分析专项', type: '专项练习', cls: '2023 级汉语言文学 3 / 4 班', total: 98, submitted: 76, graded: 0, due: '2026-12-12', state: '待催办' },
+    { name: '微格教学试讲 · 10 分钟片段', type: '实践任务', cls: '2023 级汉语言文学 3 / 4 班', total: 98, submitted: 41, graded: 0, due: '2026-12-15', state: '待催办' },
+    { name: '三笔字训练 · 粉笔字 20 字', type: '技能训练', cls: '2023 级汉语言文学 3 / 4 班', total: 98, submitted: 88, graded: 88, due: '2026-12-18', state: '进行中' },
+    { name: '教育实习心得（第一阶段）', type: '实习记录', cls: '2023 级汉语言文学 3 / 4 班', total: 98, submitted: 98, graded: 98, due: '2026-11-28', state: '已完成' }
+  ];
+  var submitted = rows.reduce(function (n, r) { return n + r.submitted; }, 0);
+  var total = rows.reduce(function (n, r) { return n + r.total; }, 0);
+  var rate = FL.pct(submitted, total);
+
+  return '<div class="page-head">' +
+      '<div><div class="eyebrow">教学管理 · 任务跟踪</div><h1>我发布的任务</h1></div>' +
+      '<div class="head-actions"><a class="btn" href="#/teacher/home">' + FL.icon('home') + '返回工作台</a>' +
+        '<button class="btn primary" id="nudgeAll">' + FL.icon('bell') + '催办未提交学生</button></div>' +
+    '</div>' +
+
+    '<div class="kpi-row" style="margin-bottom:16px">' +
+      '<div class="kpi"><div class="k-label">已发布任务</div><div class="k-value">' + rows.length + '<small>项</small></div><div class="k-foot">覆盖 2 个教学班 · 98 名学生</div></div>' +
+      '<div class="kpi"><div class="k-label">平均完成率</div><div class="k-value">' + rate + '<small>%</small></div><div class="k-foot">按已提交人数统计</div></div>' +
+      '<div class="kpi"><div class="k-label">已截止</div><div class="k-value">2<small>项</small></div><div class="k-foot">1 项已完成，1 项待收尾</div></div>' +
+      '<div class="kpi"><div class="k-label">待催办</div><div class="k-value">2<small>项</small></div><div class="k-foot">完成率低于 80%</div></div>' +
+    '</div>' +
+
+    '<div class="panel">' +
+      '<div class="panel-head"><h3>任务完成情况</h3><span class="tag line">实时汇总</span></div>' +
+      '<div class="panel-body tight"><table class="tbl">' +
+        '<thead><tr><th>任务</th><th>类型</th><th>发布对象</th><th>已提交</th><th>完成率</th><th>已批阅</th><th>截止时间</th><th>状态</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var p = FL.pct(r.submitted, r.total);
+          var tone = p >= 80 ? 'ok' : p >= 60 ? 'warn' : 'bad';
+          var tag = r.state === '已完成' ? 'ok' : r.state === '待催办' ? 'bad' : r.state === '待批阅' ? 'warn' : 'line';
+          return '<tr>' +
+            '<td><b style="font-weight:600">' + FL.esc(r.name) + '</b></td>' +
+            '<td><span class="tag sm line">' + r.type + '</span></td>' +
+            '<td style="color:var(--muted)">' + r.cls + '</td>' +
+            '<td class="num">' + r.submitted + ' / ' + r.total + '</td>' +
+            '<td><div style="display:flex;align-items:center;gap:8px"><div class="bar-track" style="width:90px"><i class="' + tone + '" style="width:' + p + '%"></i></div><span class="num">' + p + '%</span></div></td>' +
+            '<td class="num">' + r.graded + ' / ' + r.submitted + '</td>' +
+            '<td class="num" style="color:var(--muted)">' + r.due + '</td>' +
+            '<td><span class="tag ' + tag + '">' + r.state + '</span></td>' +
+          '</tr>';
+        }).join('') +
+      '</tbody></table></div>' +
+    '</div>' +
+
+    '<div class="grid g-main" style="margin-top:16px">' +
+      '<div class="panel"><div class="panel-head"><h3>未提交提醒</h3><span class="tag bad">2 项需处理</span></div>' +
+        '<div class="list">' +
+          '<div class="list-item"><span class="tag bad">材料分析</span><div class="li-main"><div class="li-title">22 名学生尚未提交</div><div class="li-sub">截止 12 月 12 日 · 建议发送站内提醒</div></div></div>' +
+          '<div class="list-item"><span class="tag bad">微格试讲</span><div class="li-main"><div class="li-title">57 名学生尚未提交</div><div class="li-sub">截止 12 月 15 日 · 可预约微格教室后提交</div></div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="panel"><div class="panel-head"><h3>批阅进度</h3><span class="tag line">教师任务</span></div>' +
+        '<div class="panel-body">' +
+          '<div class="row" style="justify-content:space-between;font-size:12.5px;padding:8px 0"><span>待批阅设计任务</span><b class="num">32 份</b></div>' +
+          '<div class="row" style="justify-content:space-between;font-size:12.5px;padding:8px 0"><span>已批阅并反馈</span><b class="num">62 份</b></div>' +
+          '<div class="row" style="justify-content:space-between;font-size:12.5px;padding:8px 0"><span>本周批阅完成率</span><b class="num">66%</b></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+};
+
+FL.mount['teacher/tasks'] = function () {
+  var nudge = document.getElementById('nudgeAll');
+  nudge && nudge.addEventListener('click', function () {
+    FL.toast('已向 79 名未提交学生发送提醒（演示）');
   });
 };
 
