@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班级管理实训助手</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #eff6ff;
+  --primary-dark: #1d4ed8;
+  --secondary: #7c3aed;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+  min-height: 100vh;
+  color: var(--gray-800);
+}
+
+/* ===== 顶部导航 ===== */
+.header {
+  background: white;
+  box-shadow: 0 1px 12px rgba(0,0,0,0.07);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 24px;
+}
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; color: white;
+}
+.logo-text { font-size: 18px; font-weight: 700; color: var(--gray-800); }
+.logo-sub { font-size: 12px; color: var(--gray-600); margin-top: 1px; }
+.nav-tabs { display: flex; gap: 4px; }
+.nav-tab {
+  padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  font-size: 14px; font-weight: 500; color: var(--gray-600);
+  transition: all 0.2s; border: none; background: none;
+}
+.nav-tab:hover { background: var(--gray-100); color: var(--gray-800); }
+.nav-tab.active { background: var(--primary-light); color: var(--primary); }
+
+/* ===== 主内容区 ===== */
+.main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== 首页 ===== */
+.hero {
+  text-align: center; padding: 40px 20px 32px;
+  background: white; border-radius: var(--radius);
+  box-shadow: var(--shadow); margin-bottom: 24px;
+}
+.hero-title { font-size: 28px; font-weight: 800; color: var(--gray-800); margin-bottom: 10px; }
+.hero-title span { color: var(--primary); }
+.hero-desc { font-size: 15px; color: var(--gray-600); max-width: 600px; margin: 0 auto 24px; line-height: 1.8; }
+.level-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.level-card {
+  border-radius: var(--radius); padding: 24px 20px; cursor: pointer;
+  transition: all 0.25s; border: 2px solid transparent; text-align: center;
+}
+.level-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.level-card.primary-level { background: linear-gradient(135deg, #eff6ff, #dbeafe); border-color: #93c5fd; }
+.level-card.middle-level { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-color: #c4b5fd; }
+.level-card.high-level { background: linear-gradient(135deg, #fff7ed, #fed7aa); border-color: #fdba74; }
+.level-card.primary-level:hover { border-color: var(--primary); }
+.level-card.middle-level:hover { border-color: var(--secondary); }
+.level-card.high-level:hover { border-color: var(--warning); }
+.level-emoji { font-size: 36px; margin-bottom: 12px; }
+.level-name { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.level-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+.level-badge {
+  display: inline-block; margin-top: 10px; padding: 3px 10px;
+  border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.primary-level .level-badge { background: #dbeafe; color: var(--primary); }
+.middle-level .level-badge { background: #ede9fe; color: var(--secondary); }
+.high-level .level-badge { background: #fed7aa; color: #92400e; }
+
+/* 功能介绍 */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.feature-card {
+  background: white; border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); display: flex; align-items: flex-start; gap: 14px;
+}
+.feature-icon {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.fi-blue { background: var(--primary-light); }
+.fi-purple { background: #f5f3ff; }
+.fi-green { background: #f0fdf4; }
+.feature-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.feature-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+
+/* ===== 场景选择 ===== */
+.page-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px; padding: 0;
+}
+.back-btn {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--gray-200);
+  background: white; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; transition: all 0.2s;
+}
+.back-btn:hover { background: var(--gray-100); }
+.page-title { font-size: 20px; font-weight: 700; }
+.page-subtitle { font-size: 13px; color: var(--gray-600); margin-top: 2px; }
+
+.scene-filter { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-btn {
+  padding: 6px 14px; border-radius: 20px; font-size: 13px; cursor: pointer;
+  border: 1px solid var(--gray-200); background: white; color: var(--gray-700);
+  transition: all 0.2s;
+}
+.filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+.filter-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+.scene-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.scene-card {
+  background: white; border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); cursor: pointer; transition: all 0.25s;
+  border: 2px solid transparent; position: relative; overflow: hidden;
+}
+.scene-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+}
+.scene-card.family::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.scene-card.classroom::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.scene-card.conflict::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.scene-card.discipline::before { background: linear-gradient(90deg, #10b981, #34d399); }
+.scene-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); border-color: var(--primary); }
+.scene-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px;
+  font-weight: 600; margin-bottom: 10px;
+}
+.scene-card.family .scene-tag { background: #dbeafe; color: var(--primary); }
+.scene-card.classroom .scene-tag { background: #ede9fe; color: var(--secondary); }
+.scene-card.conflict .scene-tag { background: #fef3c7; color: #92400e; }
+.scene-card.discipline .scene-tag { background: #d1fae5; color: #065f46; }
+.scene-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--gray-800); }
+.scene-desc { font-size: 13px; color: var(--gray-600); line-height: 1.7; margin-bottom: 12px; }
+.scene-meta { display: flex; align-items: center; justify-content: space-between; }
+.scene-difficulty { font-size: 12px; color: var(--gray-600); }
+.scene-start {
+  background: var(--primary); color: white; border: none; border-radius: 6px;
+  padding: 6px 14px; font-size: 13px; cursor: pointer; font-weight: 600;
+  transition: background 0.2s;
+}
+.scene-start:hover { background: var(--primary-dark); }
+
+/* ===== 对话区 ===== */
+.chat-layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+.chat-area { background: white; border-radius: var(--radius); box-shadow: var(--shadow); display: flex; flex-direction: column; height: 640px; }
+.chat-scene-bar {
+  padding: 14px 20px; border-bottom: 1px solid var(--gray-100);
+  display: flex; align-items: center; gap: 12px;
+}
+.scene-icon { font-size: 24px; }
+.scene-info .name { font-size: 15px; font-weight: 700; }
+.scene-info .stage { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+.chat-msgs {
+  flex: 1; overflow-y: auto; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.chat-msgs::-webkit-scrollbar { width: 4px; }
+.chat-msgs::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 4px; }
+.msg { display: flex; gap: 10px; align-items: flex-start; }
+.msg.user { flex-direction: row-reverse; }
+.msg-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700;
+}
+.msg.ai .msg-avatar { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; font-size: 14px; }
+.msg.user .msg-avatar { background: linear-gradient(135deg, #f59e0b, #f97316); color: white; font-size: 14px; }
+.msg-bubble {
+  max-width: 72%; padding: 12px 16px; border-radius: 12px;
+  font-size: 14px; line-height: 1.7;
+}
+.msg.ai .msg-bubble { background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: 2px 12px 12px 12px; }
+.msg.user .msg-bubble { background: var(--primary); color: white; border-radius: 12px 2px 12px 12px; }
+.msg-name { font-size: 11px; color: var(--gray-600); margin-bottom: 4px; }
+.msg.user .msg-name { text-align: right; }
+
+.chat-options { padding: 12px 20px; border-top: 1px solid var(--gray-100); }
+.options-title { font-size: 12px; color: var(--gray-600); margin-bottom: 8px; font-weight: 500; }
+.option-btns { display: flex; flex-direction: column; gap: 6px; }
+.option-btn {
+  text-align: left; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--gray-200);
+  background: white; font-size: 13px; cursor: pointer; color: var(--gray-700);
+  transition: all 0.2s; line-height: 1.5;
+}
+.option-btn:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+
+.chat-input-area {
+  padding: 14px 20px; border-top: 1px solid var(--gray-100);
+  display: flex; gap: 10px; align-items: flex-end;
+}
+.chat-input {
+  flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--gray-200);
+  font-size: 14px; resize: none; height: 42px; font-family: inherit;
+  transition: border-color 0.2s;
+}
+.chat-input:focus { outline: none; border-color: var(--primary); }
+.send-btn {
+  width: 42px; height: 42px; border-radius: 8px; background: var(--primary);
+  border: none; color: white; font-size: 18px; cursor: pointer; flex-shrink: 0;
+  transition: background 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.send-btn:hover { background: var(--primary-dark); }
+
+/* 侧边评分 */
+.score-panel { display: flex; flex-direction: column; gap: 16px; }
+.score-card { background: white; border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.score-card-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.dim-list { display: flex; flex-direction: column; gap: 10px; }
+.dim-item { }
+.dim-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.dim-name { font-size: 12px; color: var(--gray-700); }
+.dim-score { font-size: 12px; font-weight: 700; color: var(--primary); }
+.dim-bar { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; }
+.dim-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+.fill-blue { background: linear-gradient(90deg, var(--primary), #60a5fa); }
+.fill-purple { background: linear-gradient(90deg, var(--secondary), #a78bfa); }
+.fill-green { background: linear-gradient(90deg, var(--success), #4ade80); }
+.fill-orange { background: linear-gradient(90deg, var(--warning), #fbbf24); }
+.fill-red { background: linear-gradient(90deg, var(--danger), #f87171); }
+
+.hint-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); padding: 14px; }
+.hint-title { font-size: 13px; font-weight: 700; color: #92400e; margin-bottom: 8px; }
+.hint-text { font-size: 12px; color: #78350f; line-height: 1.7; }
+
+.end-chat-btn {
+  width: 100%; padding: 12px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none; color: white; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.end-chat-btn:hover { opacity: 0.9; }
+
+/* ===== 测评报告 ===== */
+.report-card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 32px; }
+.report-header {
+  text-align: center; padding-bottom: 24px; border-bottom: 1px solid var(--gray-100); margin-bottom: 28px;
+}
+.report-badge {
+  display: inline-block; padding: 4px 16px; border-radius: 20px;
+  background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 700;
+  margin-bottom: 12px;
+}
+.report-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+.report-meta { font-size: 13px; color: var(--gray-600); }
+.report-overview {
+  display: grid; grid-template-columns: 200px 1fr; gap: 32px;
+  align-items: center; margin-bottom: 32px;
+}
+.score-circle {
+  width: 160px; height: 160px; border-radius: 50%; margin: 0 auto;
+  background: conic-gradient(var(--primary) 0%, var(--primary) var(--pct), var(--gray-100) var(--pct));
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.score-inner {
+  width: 120px; height: 120px; background: white; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-num { font-size: 36px; font-weight: 900; color: var(--primary); }
+.score-label { font-size: 12px; color: var(--gray-600); }
+.score-grade { font-size: 18px; font-weight: 800; color: var(--primary); margin-top: 2px; }
+.overview-dims { }
+.overview-dim { margin-bottom: 14px; }
+.ov-label { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.ov-name { font-size: 13px; font-weight: 600; color: var(--gray-700); }
+.ov-val { font-size: 13px; font-weight: 700; color: var(--primary); }
+.ov-bar { height: 8px; background: var(--gray-100); border-radius: 4px; overflow: hidden; }
+.ov-fill { height: 100%; border-radius: 4px; }
+
+.report-section { margin-bottom: 28px; }
+.rs-title {
+  font-size: 16px; font-weight: 700; margin-bottom: 16px;
+  padding-left: 12px; border-left: 3px solid var(--primary); color: var(--gray-800);
+}
+.strength-list, .improve-list { display: flex; flex-direction: column; gap: 10px; }
+.strength-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px;
+  background: #f0fdf4; border-radius: 8px; border-left: 3px solid var(--success);
+}
+.improve-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px;
+  background: #fffbeb; border-radius: 8px; border-left: 3px solid var(--warning);
+}
+.item-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.item-text { font-size: 13px; line-height: 1.7; color: var(--gray-700); }
+
+.suggest-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.suggest-card {
+  padding: 16px; border-radius: 10px; background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+}
+.suggest-icon { font-size: 24px; margin-bottom: 8px; }
+.suggest-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.suggest-body { font-size: 12px; color: var(--gray-600); line-height: 1.7; }
+
+.new-scene-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.new-scene-card {
+  padding: 16px; border-radius: 10px; background: white;
+  border: 1px solid var(--gray-200); cursor: pointer; transition: all 0.2s;
+}
+.new-scene-card:hover { border-color: var(--primary); background: var(--primary-light); }
+.ns-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; display: inline-block; }
+.ns-tag.blue { background: #dbeafe; color: var(--primary); }
+.ns-tag.purple { background: #ede9fe; color: var(--secondary); }
+.ns-tag.orange { background: #fef3c7; color: #92400e; }
+.ns-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.ns-desc { font-size: 12px; color: var(--gray-600); line-height: 1.6; }
+
+.report-actions { display: flex; gap: 12px; justify-content: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--gray-100); }
+.btn-primary {
+  padding: 12px 28px; border-radius: 8px; background: var(--primary);
+  border: none; color: white; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline {
+  padding: 12px 28px; border-radius: 8px; border: 2px solid var(--primary);
+  background: white; color: var(--primary); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+}
+.btn-outline:hover { background: var(--primary-light); }
+
+/* ===== 案例库 ===== */
+.case-filter-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
+.filter-label { font-size: 13px; color: var(--gray-600); font-weight: 600; margin-right: 4px; }
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.case-card {
+  background: white; border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden; transition: all 0.25s; cursor: pointer;
+}
+.case-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+.case-top { padding: 16px; position: relative; }
+.case-card.primary-c .case-top { background: linear-gradient(135deg, #eff6ff, #dbeafe); }
+.case-card.middle-c .case-top { background: linear-gradient(135deg, #f5f3ff, #ede9fe); }
+.case-card.high-c .case-top { background: linear-gradient(135deg, #fff7ed, #fed7aa); }
+.case-level-badge {
+  position: absolute; top: 12px; right: 12px; padding: 2px 8px;
+  border-radius: 4px; font-size: 11px; font-weight: 700;
+}
+.case-card.primary-c .case-level-badge { background: #dbeafe; color: var(--primary); }
+.case-card.middle-c .case-level-badge { background: #ede9fe; color: var(--secondary); }
+.case-card.high-c .case-level-badge { background: #fed7aa; color: #92400e; }
+.case-emoji { font-size: 32px; margin-bottom: 8px; }
+.case-title { font-size: 14px; font-weight: 700; }
+.case-body { padding: 14px 16px; }
+.case-type { font-size: 11px; color: var(--gray-600); margin-bottom: 6px; }
+.case-summary { font-size: 12px; color: var(--gray-700); line-height: 1.7; margin-bottom: 12px; }
+.case-footer { display: flex; align-items: center; justify-content: space-between; }
+.case-diff { font-size: 12px; color: var(--gray-600); }
+.case-btn {
+  padding: 5px 12px; border-radius: 6px; background: var(--primary);
+  border: none; color: white; font-size: 12px; cursor: pointer; font-weight: 600;
+}
+
+/* ===== 历史记录 ===== */
+.history-list { display: flex; flex-direction: column; gap: 14px; }
+.history-item {
+  background: white; border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 18px 20px; display: flex; align-items: center; gap: 16px; cursor: pointer;
+  transition: all 0.2s; border: 1px solid transparent;
+}
+.history-item:hover { border-color: var(--primary); background: var(--primary-light); }
+.history-score-badge {
+  width: 56px; height: 56px; border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800;
+}
+.score-a { background: #d1fae5; color: #065f46; }
+.score-b { background: #dbeafe; color: #1e40af; }
+.score-c { background: #fef3c7; color: #92400e; }
+.history-info { flex: 1; }
+.hi-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.hi-meta { font-size: 12px; color: var(--gray-600); }
+.hi-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.hi-tag {
+  padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  background: var(--gray-100); color: var(--gray-600);
+}
+.hi-arrow { font-size: 18px; color: var(--gray-300); }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--gray-600); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-text { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+.empty-sub { font-size: 13px; }
+
+/* ===== 对话模态框 ===== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 200; align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: white; border-radius: 16px; width: 520px; max-height: 80vh;
+  overflow-y: auto; padding: 32px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+.modal-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+.modal-sub { font-size: 13px; color: var(--gray-600); margin-bottom: 20px; line-height: 1.7; }
+.modal-section { margin-bottom: 20px; }
+.modal-section-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: var(--gray-700); }
+.detail-item {
+  padding: 10px 14px; background: var(--gray-50); border-radius: 8px; margin-bottom: 8px;
+  font-size: 13px; line-height: 1.7; color: var(--gray-700);
+}
+.modal-footer { display: flex; gap: 10px; margin-top: 24px; }
+.modal-close { background: var(--gray-100); border: none; border-radius: 8px; padding: 11px 20px; font-size: 14px; cursor: pointer; color: var(--gray-700); font-weight: 600; }
+.modal-start { background: var(--primary); border: none; border-radius: 8px; padding: 11px 24px; font-size: 14px; cursor: pointer; color: white; font-weight: 700; flex: 1; }
+
+/* ===== 工具提示 ===== */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; padding: 12px 20px;
+  background: var(--gray-800); color: white; border-radius: 8px;
+  font-size: 14px; z-index: 300; opacity: 0; transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  .level-cards { grid-template-columns: 1fr; }
+  .features { grid-template-columns: 1fr; }
+  .chat-layout { grid-template-columns: 1fr; }
+  .score-panel { display: none; }
+  .scene-grid { grid-template-columns: 1fr; }
+  .case-grid { grid-template-columns: 1fr; }
+  .suggest-grid { grid-template-columns: 1fr; }
+  .new-scene-grid { grid-template-columns: 1fr; }
+  .report-overview { grid-template-columns: 1fr; }
+  .main { padding: 16px; }
+  .header-inner { padding: 12px 16px; }
+  .logo-sub { display: none; }
+  .nav-tab { padding: 6px 10px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🏫</div>
+      <div>
+        <div class="logo-text">班级管理实训助手</div>
+        <div class="logo-sub">师范生专业技能训练平台</div>
+      </div>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('home')">🏠 首页</button>
+      <button class="nav-tab" onclick="showPage('practice')">🎭 情景训练</button>
+      <button class="nav-tab" onclick="showPage('cases')">📚 案例库</button>
+      <button class="nav-tab" onclick="showPage('history')">📊 我的记录</button>
+    </nav>
+  </div>
+</header>
+
+<!-- 主内容 -->
+<main class="main">
+
+  <!-- ===== 首页 ===== -->
+  <div id="page-home" class="page active">
+    <div class="hero">
+      <div class="hero-title">师范生<span>班级管理</span>实训助手</div>
+      <div class="hero-desc">
+        基于真实场景的沉浸式训练，涵盖家长沟通、课堂管理、学生矛盾处理三大核心能力。
+        AI 智能陪练，多维度测评，专属提升建议，助你从实习到成熟教师的跨越。
+      </div>
+      <div class="level-cards">
+        <div class="level-card primary-level" onclick="selectLevel('primary')">
+          <div class="level-emoji">🌱</div>
+          <div class="level-name">小学阶段</div>
+          <div class="level-desc">低龄儿童行为管理、家校沟通技巧、班级文化建设</div>
+          <div class="level-badge">6–12岁</div>
+        </div>
+        <div class="level-card middle-level" onclick="selectLevel('middle')">
+          <div class="level-emoji">📖</div>
+          <div class="level-name">初中阶段</div>
+          <div class="level-desc">青春期问题应对、人际冲突调解、学习动力激发</div>
+          <div class="level-badge">12–15岁</div>
+        </div>
+        <div class="level-card high-level" onclick="selectLevel('high')">
+          <div class="level-emoji">🎓</div>
+          <div class="level-name">高中阶段</div>
+          <div class="level-desc">学业压力疏导、升学焦虑处理、家长深度沟通</div>
+          <div class="level-badge">15–18岁</div>
+        </div>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon fi-blue">🎭</div>
+        <div>
+          <div class="feature-title">真实场景模拟</div>
+          <div class="feature-desc">基于真实班级管理案例，AI 扮演家长、学生、同事等角色，提供沉浸式对话训练体验。</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-purple">📊</div>
+        <div>
+          <div class="feature-title">多维度智能测评</div>
+          <div class="feature-desc">从沟通技巧、情绪管理、规则执行、学生关怀、危机处理五个维度全面评估班级管理能力。</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-green">💡</div>
+        <div>
+          <div class="feature-title">个性化改进建议</div>
+          <div class="feature-desc">基于测评结果生成专属成长报告，提供有针对性的改进建议和强化训练场景推荐。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 情景训练 ===== -->
+  <div id="page-practice" class="page">
+    <div id="scene-select-view">
+      <div class="page-header">
+        <button class="back-btn" onclick="showPage('home')">←</button>
+        <div>
+          <div class="page-title" id="scene-select-title">选择训练场景</div>
+          <div class="page-subtitle">选择一个贴近真实教学环境的情景开始训练</div>
+        </div>
+      </div>
+      <div class="scene-filter" id="scene-filter">
+        <button class="filter-btn active" onclick="filterScenes('all', this)">全部</button>
+        <button class="filter-btn" onclick="filterScenes('family', this)">👨‍👩‍👧 家长沟通</button>
+        <button class="filter-btn" onclick="filterScenes('classroom', this)">🏫 课堂管理</button>
+        <button class="filter-btn" onclick="filterScenes('conflict', this)">⚡ 学生矛盾</button>
+        <button class="filter-btn" onclick="filterScenes('discipline', this)">📋 纪律问题</button>
+      </div>
+      <div class="scene-grid" id="scene-grid"></div>
+    </div>
+
+    <!-- 对话视图 -->
+    <div id="chat-view" style="display:none">
+      <div class="page-header">
+        <button class="back-btn" onclick="backToScenes()">←</button>
+        <div>
+          <div class="page-title" id="chat-scene-name">情景对话训练</div>
+          <div class="page-subtitle" id="chat-scene-sub">请根据情景选择最佳应对方式</div>
+        </div>
+      </div>
+      <div class="chat-layout">
+        <div class="chat-area">
+          <div class="chat-scene-bar">
+            <div class="scene-icon" id="chat-icon">🎭</div>
+            <div class="scene-info">
+              <div class="name" id="chat-role-name">角色名称</div>
+              <div class="stage" id="chat-role-desc">角色描述</div>
+            </div>
+          </div>
+          <div class="chat-msgs" id="chat-msgs"></div>
+          <div class="chat-options" id="chat-options">
+            <div class="options-title">💬 请选择你的回应方式：</div>
+            <div class="option-btns" id="option-btns"></div>
+          </div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chat-input" placeholder="或者输入自己的回应..." rows="1"></textarea>
+            <button class="send-btn" onclick="sendCustomMsg()">➤</button>
+          </div>
+        </div>
+        <div class="score-panel">
+          <div class="score-card">
+            <div class="score-card-title">📊 实时评估</div>
+            <div class="dim-list">
+              <div class="dim-item">
+                <div class="dim-label"><span class="dim-name">沟通技巧</span><span class="dim-score" id="s1">--</span></div>
+                <div class="dim-bar"><div class="dim-fill fill-blue" id="b1" style="width:0%"></div></div>
+              </div>
+              <div class="dim-item">
+                <div class="dim-label"><span class="dim-name">情绪管理</span><span class="dim-score" id="s2">--</span></div>
+                <div class="dim-bar"><div class="dim-fill fill-purple" id="b2" style="width:0%"></div></div>
+              </div>
+              <div class="dim-item">
+                <div class="dim-label"><span class="dim-name">规则执行</span><span class="dim-score" id="s3">--</span></div>
+                <div class="dim-bar"><div class="dim-fill fill-green" id="b3" style="width:0%"></div></div>
+              </div>
+              <div class="dim-item">
+                <div class="dim-label"><span class="dim-name">学生关怀</span><span class="dim-score" id="s4">--</span></div>
+                <div class="dim-bar"><div class="dim-fill fill-orange" id="b4" style="width:0%"></div></div>
+              </div>
+              <div class="dim-item">
+                <div class="dim-label"><span class="dim-name">危机处理</span><span class="dim-score" id="s5">--</span></div>
+                <div class="dim-bar"><div class="dim-fill fill-red" id="b5" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="hint-card" id="hint-card">
+            <div class="hint-title">💡 本场景训练重点</div>
+            <div class="hint-text" id="hint-text">请开始情景对话，系统将根据你的表现给出实时分析。</div>
+          </div>
+          <button class="end-chat-btn" onclick="endChat()">结束训练 · 查看报告</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 测评报告 ===== -->
+  <div id="page-report" class="page">
+    <div class="page-header">
+      <button class="back-btn" onclick="showPage('practice')">←</button>
+      <div>
+        <div class="page-title">测评报告</div>
+        <div class="page-subtitle">基于本次训练的多维度能力分析</div>
+      </div>
+    </div>
+    <div class="report-card">
+      <div class="report-header">
+        <div class="report-badge">📋 班级管理能力测评报告</div>
+        <div class="report-title" id="report-title">训练场景测评报告</div>
+        <div class="report-meta" id="report-meta">测评时间：--</div>
+      </div>
+      <div class="report-overview">
+        <div>
+          <div class="score-circle" id="score-circle" style="--pct: 75%">
+            <div class="score-inner">
+              <div class="score-num" id="total-score">75</div>
+              <div class="score-label">综合得分</div>
+              <div class="score-grade" id="score-grade">良好</div>
+            </div>
+          </div>
+        </div>
+        <div class="overview-dims" id="overview-dims"></div>
+      </div>
+      <div class="report-section">
+        <div class="rs-title">✅ 表现亮点</div>
+        <div class="strength-list" id="strength-list"></div>
+      </div>
+      <div class="report-section">
+        <div class="rs-title">📈 提升空间</div>
+        <div class="improve-list" id="improve-list"></div>
+      </div>
+      <div class="report-section">
+        <div class="rs-title">🎯 专项建议</div>
+        <div class="suggest-grid" id="suggest-grid"></div>
+      </div>
+      <div class="report-section">
+        <div class="rs-title">🔄 推荐强化训练场景</div>
+        <div class="new-scene-grid" id="new-scene-grid"></div>
+      </div>
+      <div class="report-actions">
+        <button class="btn-outline" onclick="showPage('home')">🏠 返回首页</button>
+        <button class="btn-primary" onclick="showPage('practice')">🎭 继续训练</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 案例库 ===== -->
+  <div id="page-cases" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">场景案例库</div>
+        <div class="page-subtitle">小学 · 初中 · 高中全阶段班级管理真实案例</div>
+      </div>
+    </div>
+    <div class="case-filter-row">
+      <span class="filter-label">学段：</span>
+      <button class="filter-btn active" onclick="filterCases('level','all',this)">全部</button>
+      <button class="filter-btn" onclick="filterCases('level','primary',this)">🌱 小学</button>
+      <button class="filter-btn" onclick="filterCases('level','middle',this)">📖 初中</button>
+      <button class="filter-btn" onclick="filterCases('level','high',this)">🎓 高中</button>
+      <span class="filter-label" style="margin-left:16px">类型：</span>
+      <button class="filter-btn active" onclick="filterCases('type','all',this)" id="type-all">全部</button>
+      <button class="filter-btn" onclick="filterCases('type','family',this)">家长沟通</button>
+      <button class="filter-btn" onclick="filterCases('type','classroom',this)">课堂管理</button>
+      <button class="filter-btn" onclick="filterCases('type','conflict',this)">学生矛盾</button>
+    </div>
+    <div class="case-grid" id="case-grid"></div>
+  </div>
+
+  <!-- ===== 历史记录 ===== -->
+  <div id="page-history" class="page">
+    <div class="page-header">
+      <div>
+        <div class="page-title">我的训练记录</div>
+        <div class="page-subtitle">查看历史训练记录与成长轨迹</div>
+      </div>
+    </div>
+    <div id="history-content"></div>
+  </div>
+
+</main>
+
+<!-- 案例详情模态框 -->
+<div class="modal-overlay" id="case-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">案例标题</div>
+    <div class="modal-sub" id="modal-sub">场景描述</div>
+    <div class="modal-section">
+      <div class="modal-section-title">📌 情境背景</div>
+      <div class="detail-item" id="modal-bg"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">🎯 训练目标</div>
+      <div class="detail-item" id="modal-goal"></div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-title">💡 处理要点</div>
+      <div class="detail-item" id="modal-tips"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-close" onclick="closeModal()">关闭</button>
+      <button class="modal-start" onclick="startFromModal()">▶ 开始此场景训练</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =============================================
+// 数据层 - 场景案例库
+// =============================================
+const SCENES = [
+  // ===== 小学 =====
+  {
+    id: 'p1', level: 'primary', type: 'family',
+    emoji: '👨‍👩‍👧', title: '家长投诉座位不公平',
+    desc: '小明家长来访，认为孩子被安排在角落位置，视力受影响，要求换到前排，并指责老师偏心。',
+    bg: '二年级班主任，期末座位重新调整。小明（视力正常）被安排在第四排中间位置，但家长认为不够好，联系班主任表达强烈不满。',
+    goal: '处理家长情绪，说明座位安排原则，维护公平公正的班级氛围，同时照顾特殊需求学生权益。',
+    tips: '①先安抚家长情绪，耐心倾听；②解释座位轮换制度；③对视力问题提出解决方案；④说明综合考量原则，不承诺个别特殊待遇。',
+    difficulty: '⭐⭐',
+    roleEmoji: '👩', roleName: '小明妈妈', roleDesc: '情绪激动的家长，认为孩子受到不公平对待',
+    hint: '本场景重点训练：情绪缓解技巧、政策解释能力、家校信任建立',
+    dialogue: [
+      { role: 'ai', name: '小明妈妈', text: '老师，我真的很不满意！小明这次座位安排在最角落，光线那么差，他眼睛本来就有点近视，这不是害他吗？我觉得你是不是对他有偏见？' },
+    ],
+    options: [
+      { text: '您好，感谢您的反馈。我理解您对孩子视力的担心，我们来详细聊聊座位安排的原则。', score: [8,8,7,9,7], feedback: '很好！以感谢开头并表达理解，有效降低了家长的对抗情绪。' },
+      { text: '家长您先冷静一下，座位是轮换制的，不存在偏心。', score: [5,4,8,5,5], feedback: '规则说明正确，但"先冷静"容易激化情绪，缺乏对家长感受的认可。' },
+      { text: '我们班有视力问题的孩子很多，不能只照顾一个人。', score: [4,5,7,4,5], feedback: '过于防御性，容易让家长感到被忽视，不利于建立沟通基础。' },
+    ]
+  },
+  {
+    id: 'p2', level: 'primary', type: 'classroom',
+    emoji: '🎨', title: '课堂上的"破坏分子"',
+    desc: '美术课上，小豪不断用橡皮擦骚扰旁边同学，影响全班上课，且屡劝不听，甚至顶嘴。',
+    bg: '三年级美术课，小豪（8岁，活泼好动，注意力易分散）不断用橡皮打扰邻座小花，其他同学开始起哄，课堂秩序混乱。',
+    goal: '在维护课堂秩序的同时，不伤害学生自尊心，找到激活学生正向行为的方法。',
+    tips: '①避免正面冲突，用非语言信号；②给予适当关注和任务转移；③课后单独谈话；④与家长保持沟通。',
+    difficulty: '⭐⭐',
+    roleEmoji: '👦', roleName: '小豪', roleDesc: '活泼好动、注意力易分散的三年级学生',
+    hint: '重点训练：课堂应急处理、正向行为引导、低龄段儿童管理技巧',
+    dialogue: [
+      { role: 'ai', name: '小豪', text: '（课堂中突然大声喊）老师，小花的橡皮比我的好，我就借用一下嘛！（继续捣乱，旁边同学开始笑）' },
+    ],
+    options: [
+      { text: '小豪，老师看到你今天精力很充沛！我现在给你一个特别任务——来帮老师发美术纸，好不好？', score: [7,9,6,9,7], feedback: '非常棒！转移注意力并赋予责任感，既维护了尊严，又引导了正向行为。' },
+      { text: '小豪，站起来！上课不好好学，一直骚扰别人，去教室外面站着！', score: [3,3,6,2,4], feedback: '强硬处理虽能立刻止住，但会伤害孩子自尊，容易加剧对抗行为。' },
+      { text: '（走近小豪，轻声）小豪，先把橡皮放到我这里保管，上课后还给你。', score: [6,7,7,7,6], feedback: '处理稳妥，但缺少对行为根源的关注，可进一步引导正向参与。' },
+    ]
+  },
+  {
+    id: 'p3', level: 'primary', type: 'conflict',
+    emoji: '⚔️', title: '课间打架事件',
+    desc: '课间休息，小刚和小鹏因争夺篮球发生肢体冲突，小刚脸被抓破，双方都指责对方先动手。',
+    bg: '体育课后课间休息，四年级两名男生因争夺篮球升级为推搡，小刚脸部轻微划伤。两人情绪激动，各执一词，围观学生较多。',
+    goal: '快速平息冲突，处理受伤情况，公正调查事件经过，修复学生关系，并向双方家长通报。',
+    tips: '①第一时间分离双方并安抚；②处理伤情；③分别听取陈述，不急于判断；④组织调解；⑤及时联系家长。',
+    difficulty: '⭐⭐⭐',
+    roleEmoji: '👦', roleName: '小刚', roleDesc: '脸部受伤、情绪激动的当事学生',
+    hint: '重点训练：冲突快速处置、公正调查技巧、伤情处理与家长告知',
+    dialogue: [
+      { role: 'ai', name: '小刚', text: '（哭着）老师！小鹏先抢我球的！他还抓我脸！你看，流血了！他就是故意的！' },
+    ],
+    options: [
+      { text: '小刚，先别说话，让老师先看看你的伤，我们先去医务室处理一下。（转向小鹏）你先在这里等着，我们很快回来。', score: [8,9,7,9,9], feedback: '优先处理伤情，体现对学生安全的重视，分离双方也避免冲突升级，做得很好！' },
+      { text: '两个人都有错！都站到走廊去反省，等我来处理！', score: [4,4,6,3,5], feedback: '过于简单粗暴，"各打五十大板"会让受伤的孩子感到委屈，缺乏人文关怀。' },
+      { text: '好了好了，谁先动手说清楚，说清楚了再处理。', score: [5,6,5,5,6], feedback: '调查方向正确，但应先处理伤情和情绪，再进行事实调查。顺序有待调整。' },
+    ]
+  },
+  {
+    id: 'p4', level: 'primary', type: 'discipline',
+    emoji: '📱', title: '课堂上玩手机',
+    desc: '发现小雨在课堂上偷偷玩手机，据悉已多次，家长之前被告知后也未有效处理。',
+    bg: '五年级语文课，班主任发现小雨（成绩中等，父母较忙）在课桌下玩手机，这已是本月第三次。之前与家长沟通效果不佳。',
+    goal: '处理当前违规行为，分析成因，制定长效管理方案，争取家长有效配合。',
+    tips: '①低调处理，保护学生自尊；②课后深入了解原因；③与家长建立有效沟通机制；④给予学生适当关注和正向激励。',
+    difficulty: '⭐⭐⭐',
+    roleEmoji: '👧', roleName: '小雨的妈妈', roleDesc: '工作繁忙、对孩子关注不足的家长',
+    hint: '重点训练：规则执行的温度与力度、家校协同策略、学生行为背后需求的发现',
+    dialogue: [
+      { role: 'ai', name: '小雨妈妈', text: '（电话中）老师，我最近工作很忙，小雨玩手机的问题我也没什么好办法，孩子大了管不住，您看这个事情能不能学校来解决？' },
+    ],
+    options: [
+      { text: '我理解您工作很忙，这很不容易。孩子的成长确实需要学校和家庭共同努力，我们来一起想想可行的方法？', score: [9,8,7,8,7], feedback: '先表达理解，再寻求共同解决方案，避免了将责任推诿，建立了协作关系。' },
+      { text: '手机管理是家长的责任，学校不能替代家庭教育，您必须配合我们处理这件事。', score: [5,4,8,4,5], feedback: '规则明确但态度生硬，容易导致家长抵触，不利于形成家校合力。' },
+      { text: '好的，我们学校会统一收缴手机，您放心吧。', score: [5,6,5,5,5], feedback: '短期方案，但回避了深层原因的探讨，也没有建立持续沟通机制。' },
+    ]
+  },
+
+  // ===== 初中 =====
+  {
+    id: 'm1', level: 'middle', type: 'conflict',
+    emoji: '📣', title: '班级霸凌事件处置',
+    desc: '班内发现疑似校园霸凌：小静被多名同学孤立、嘲笑，其妈妈来校反映孩子拒绝上学。',
+    bg: '初一班级，小静（转学生，性格内向）被班内小团体排挤已一个月，网上群聊截图显示有侮辱性言辞，其母情绪激动来校投诉。',
+    goal: '认真对待霸凌信息，保护受害者，公正处理涉事学生，修复班级氛围，做好家长安抚与后续跟踪。',
+    tips: '①第一时间表明认真对待的态度；②保护受害者隐私和安全；③独立调查，不让学生对质；④对涉事学生教育而非惩罚为主；⑤跟踪观察。',
+    difficulty: '⭐⭐⭐⭐',
+    roleEmoji: '👩', roleName: '小静妈妈', roleDesc: '忧心如焚、情绪激动的家长，担心孩子受到进一步伤害',
+    hint: '重点训练：霸凌事件识别与处置、受害者保护、家长情绪安抚与承诺管理',
+    dialogue: [
+      { role: 'ai', name: '小静妈妈', text: '老师，你知道小静现在早上起来就哭吗？她说不想上学了！你看这个群里，他们骂她"丑八怪"、"外来的"，你们班是怎么管的！我要你们给我一个说法！' },
+    ],
+    options: [
+      { text: '这件事非常严重，我完全理解您的愤怒和担心。小静的安全和心理健康是最重要的，我今天就启动调查，并承诺向您及时反馈进展。您可以放心。', score: [9,9,8,9,9], feedback: '表态坚定、共情到位、给出明确承诺，是处理此类敏感事件的正确方式！' },
+      { text: '家长您先别激动，孩子间有矛盾很正常，我去了解一下再说。', score: [4,4,5,4,5], feedback: '"很正常"一词大忌！严重低估了霸凌事件，容易让家长感到不被重视，甚至投诉升级。' },
+      { text: '我们已经注意到这个问题了，正在处理，请您放心。', score: [6,7,6,7,6], feedback: '态度稳定，但缺乏具体行动承诺，无法真正消除家长的忧虑。' },
+    ]
+  },
+  {
+    id: 'm2', level: 'middle', type: 'classroom',
+    emoji: '😴', title: '课堂上集体打瞌睡',
+    desc: '初二下午第一节课，班里超过一半同学昏昏欲睡，讲课进度受阻，几位同学已趴桌上睡着。',
+    bg: '初二期中考试后第二周，下午第一节数学课，多数学生状态极差。了解到昨晚学生集体熬夜写作业，教师进度压力很大。',
+    goal: '灵活调整教学方式应对当前状态，同时关注学生睡眠和学业压力问题，避免一味强硬。',
+    tips: '①以幽默方式缓解气氛；②适度调整节奏，用互动代替讲授；③关注睡眠问题背后的学业压力；④联合其他任课老师协调作业量。',
+    difficulty: '⭐⭐',
+    roleEmoji: '👧', roleName: '班长小美', roleDesc: '代表班级，敢于和老师说实话的班干部',
+    hint: '重点训练：课堂氛围调节、教学灵活性、学生身心健康关注',
+    dialogue: [
+      { role: 'ai', name: '班长小美', text: '（站起来）老师，大家真的都很困……昨天各科作业特别多，好多同学熬到凌晨1点才睡，你能不能……' },
+    ],
+    options: [
+      { text: '（微笑）好，我知道了。那我们先做两分钟拉伸活动，然后我们今天换一种方式——用讨论代替讲课，大家投入就行，不强求笔记。', score: [8,9,7,9,7], feedback: '灵活变通，关注学生状态，以互动激活课堂，体现了以学生为中心的教育理念。' },
+      { text: '困也得上！这是你们自己不安排好时间，我的课不能因为你们困就停下来！', score: [2,2,6,2,3], feedback: '虽然规则意识强，但忽视了学生的真实状态，对抗情绪会让课堂更糟糕。' },
+      { text: '好，那老师问你们几个问题，答对了可以趴桌上休息五分钟作为奖励。', score: [7,8,7,8,7], feedback: '有创意，但"奖励趴桌"长期不宜，可以作为临时方案，再配合根本问题的处理。' },
+    ]
+  },
+  {
+    id: 'm3', level: 'middle', type: 'family',
+    emoji: '📊', title: '成绩下滑与家长质疑',
+    desc: '初三小宇成绩从前20下滑至倒数，家长认为是老师偏心导致，强烈要求换班或换座位。',
+    bg: '初三上学期，小宇半年内排名从年级第18滑至第89。家长认为老师关注度不够，且班级"学霸圈子"影响了孩子心态，来校要求调班。',
+    goal: '正视学生退步问题，分析真实原因，与家长建立信任，共同制定改进方案，而非简单满足调班诉求。',
+    tips: '①先认可家长对孩子的关心；②用数据和事实客观分析原因；③提出具体支持方案；④不轻易承诺调班，说明利弊。',
+    difficulty: '⭐⭐⭐',
+    roleEmoji: '👨', roleName: '小宇爸爸', roleDesc: '焦虑、强势，认为老师有责任的家长',
+    hint: '重点训练：数据沟通能力、家长焦虑管理、问题根因分析与方案设计',
+    dialogue: [
+      { role: 'ai', name: '小宇爸爸', text: '老师，你看看小宇的成绩！这半年掉了这么多名次！我觉得班里气氛有问题，就那几个"学霸"你们重点培养，我们孩子是不是被忽视了？我要求他换班！' },
+    ],
+    options: [
+      { text: '小宇爸爸，我非常理解您的担心，您能关注到孩子的变化说明您是负责任的家长。我这里有小宇近半年每次考试的详细数据，我们一起来看看，找找真正的原因。', score: [9,9,8,9,8], feedback: '先认可家长，再用事实数据切入，体现专业性，为后续理性讨论打下良好基础。' },
+      { text: '老师对班里每个学生都是一样的，小宇成绩下滑是他自己的问题，调班解决不了根本。', score: [4,4,7,4,5], feedback: '结论正确但过于直接，且"自己的问题"容易伤害家长，导致关系紧张。' },
+      { text: '调班的话需要走程序，而且未必有好处。我们现在能做的是……', score: [6,7,6,7,6], feedback: '提到程序是对的，但还不够有力，建议先建立共情，再用数据引导分析。' },
+    ]
+  },
+  {
+    id: 'm4', level: 'middle', type: 'discipline',
+    emoji: '🚬', title: '发现学生吸烟',
+    desc: '课间发现初二男生小浩在厕所吸烟，这是第二次被发现，上次家长承诺管理但未有效跟进。',
+    bg: '初二班主任，学校明令禁止吸烟。小浩（14岁，同伴影响大）第二次被发现在校内吸烟，上次家长口头承诺后无实质改变。',
+    goal: '严肃处理违规行为，深入了解背后原因，制定有效干预方案，同时维护学生基本尊严。',
+    tips: '①单独谈话，不在公开场合羞辱；②了解同伴影响和家庭环境；③制定清晰的后果和改进计划；④家校联动，明确双方责任。',
+    difficulty: '⭐⭐⭐',
+    roleEmoji: '👦', roleName: '小浩', roleDesc: '叛逆期的初二学生，受同伴影响较大',
+    hint: '重点训练：青春期行为问题处理、规则执行的温度、家校联动策略',
+    dialogue: [
+      { role: 'ai', name: '小浩', text: '（被叫到办公室，低着头）老师，就抽了一根，没什么大不了的……你上次不是说给我机会嘛，就这一次……' },
+    ],
+    options: [
+      { text: '小浩，先把门关上，我们好好谈谈。我不是来批评你的，我想先听你说说，为什么还是会这样？', score: [8,9,7,9,8], feedback: '先建立安全谈话空间，了解原因，体现对学生的尊重，有利于找到真实问题。' },
+      { text: '这已经第二次了！你知道后果吗？按规定要通知家长，记过处分！', score: [4,3,8,3,5], feedback: '执行规则是对的，但直接上升到惩罚，跳过了理解和教育的环节，效果有限。' },
+      { text: '好，我知道了，先回去上课，这次我帮你保密，下次不要再这样了。', score: [2,6,2,5,3], feedback: '大忌！保密违规行为是对规则的破坏，也是对其他学生的不公平，会产生严重后果。' },
+    ]
+  },
+
+  // ===== 高中 =====
+  {
+    id: 'h1', level: 'high', type: 'family',
+    emoji: '📈', title: '高考志愿与家长意愿冲突',
+    desc: '高三学生小林想报考艺术院校，但父母坚决反对，家长来找班主任希望劝说孩子"选个稳定专业"。',
+    bg: '高三班主任，小林（成绩中等，绘画特长突出）已获多所艺术院校降分录取资格，但父母认为艺术就业前景差，双方矛盾激化，家长来访。',
+    goal: '帮助家长和学生建立有效对话，尊重学生意愿，提供客观信息，促成家庭内部的良性沟通，而非简单站队。',
+    tips: '①保持中立，不直接表态支持哪一方；②提供艺术类升学和就业的客观信息；③引导家长尊重孩子选择；④帮助学生学会与家长沟通。',
+    difficulty: '⭐⭐⭐',
+    roleEmoji: '👨', roleName: '小林爸爸', roleDesc: '传统观念较强、担忧孩子前途的高中家长',
+    hint: '重点训练：三方协调能力、升学指导专业性、青少年自主权保护意识',
+    dialogue: [
+      { role: 'ai', name: '小林爸爸', text: '老师，你跟小林说说，画画能当饭吃吗？我们供他读书花了多少心血，他就想去学这个？你是老师，他肯定听你的，帮我们劝劝他换个专业。' },
+    ],
+    options: [
+      { text: '小林爸爸，我理解您的担心，这也说明您非常爱孩子。不过我想跟您分享一些信息——小林的艺术成绩和作品质量其实很优秀，我们先一起看看他的情况，再讨论最适合他的方向，好吗？', score: [9,9,8,9,8], feedback: '先表达理解，再引入客观信息，保持中立立场，有效引导家长理性思考。' },
+      { text: '爸爸，艺术行业现在也挺好的，我觉得小林有天赋，应该支持他。', score: [5,7,5,6,5], feedback: '过于直接表态支持孩子，让家长感觉被孤立，不利于三方关系的维护。' },
+      { text: '这是家里的事，我不太方便参与志愿的选择，建议您们家庭内部商量。', score: [3,6,3,4,3], feedback: '回避责任，班主任应在升学指导中发挥专业作用，过度中立等同于不作为。' },
+    ]
+  },
+  {
+    id: 'h2', level: 'high', type: 'classroom',
+    emoji: '💔', title: '班级早恋公开化问题',
+    desc: '发现高二班内两名学生早恋，且关系已经在班级内公开，引起班内议论纷纷，影响班级学风。',
+    bg: '高二重点班，小雪和小磊公开交往，课堂传纸条、课间公开牵手。部分同学效仿，班级近期成绩整体下滑，家长反映也很担忧。',
+    goal: '妥善处理早恋问题，保护学生隐私和尊严，引导健康的情感观，同时维护班级学习氛围。',
+    tips: '①避免公开处理，单独私下沟通；②不定性为"犯错"，以引导为主；③谈高考压力的现实，尊重情感但引导管理；④不强制告诉家长。',
+    difficulty: '⭐⭐⭐⭐',
+    roleEmoji: '👧', roleName: '小雪', roleDesc: '高二女生，思维成熟，对自身情感较为自信',
+    hint: '重点训练：情感教育敏感度、青少年隐私保护、关系引导而非强制管理',
+    dialogue: [
+      { role: 'ai', name: '小雪', text: '（被单独叫来办公室）老师，我知道你要说什么。但是我和小磊互相喜欢，我们没有影响学习，你不能干涉我们的感情，这是我们的私事。' },
+    ],
+    options: [
+      { text: '小雪，我叫你来不是来审问你的。你说得对，情感是个人的事，老师尊重你们。我只是想和你聊聊，你们最近的状态……还有，你自己对高考有什么规划？', score: [9,9,8,9,8], feedback: '先承认她的立场，消除对抗感，然后自然引入学业话题，智慧而不失温度。' },
+      { text: '我不干涉你的感情，但你们在班级里太显眼了，影响其他同学，必须收敛！', score: [5,5,6,5,5], feedback: '问题指向正确，但"必须收敛"容易引起对抗，建议换成探讨式而非命令式。' },
+      { text: '早恋影响学习，如果继续我就得通知你们家长了。', score: [2,2,4,2,3], feedback: '威胁手段会严重破坏师生信任，且可能导致学生采取更隐蔽的行为，适得其反。' },
+    ]
+  },
+  {
+    id: 'h3', level: 'high', type: 'conflict',
+    emoji: '😰', title: '高考前夕心理危机',
+    desc: '距高考40天，班级尖子生小凯突然情绪崩溃，向同学透露"考不好就不想活了"，同学来告诉班主任。',
+    bg: '高三距高考40天，成绩优秀的小凯（连续三次模拟考低于目标30分）近期出现睡眠障碍，向好友说出了极端言辞，好友报告给班主任。',
+    goal: '第一时间评估危机等级，给予支持和陪伴，联系专业心理资源，同时联系家长，处理好保密与告知的边界。',
+    tips: '①立即单独接触，建立安全感；②直接询问自伤意图（不会诱导）；③不要立即通知全班或全体家长，先处理眼前；④联系学校心理老师；⑤通知家长但注意方式。',
+    difficulty: '⭐⭐⭐⭐⭐',
+    roleEmoji: '👦', roleName: '小凯', roleDesc: '高压下情绪崩溃的高三学生，极度敏感',
+    hint: '重点训练：心理危机识别与初步干预、生命安全优先原则、专业资源转介',
+    dialogue: [
+      { role: 'ai', name: '小凯', text: '（被请到办公室，红着眼睛）老师，我没事的……你别听他们乱说……我就是说说而已，我没有……（声音哽咽，低下头）' },
+    ],
+    options: [
+      { text: '（轻声，关上门）小凯，没关系，就我们两个人。你说"说说而已"，但我想认真问你：你现在有没有真的想过伤害自己？不管你说什么，我都不会评判你，我只是想了解你真实的感受。', score: [9,10,8,10,10], feedback: '直接询问是危机干预的正确做法！建立安全空间，直接问不会诱导，而是给了孩子表达的出口。' },
+      { text: '小凯，你怎么能这样想呢！还有40天就高考了，你一定要坚持住！', score: [3,2,5,3,3], feedback: '说教和鼓励在此刻都是错误的！孩子需要的是被理解，不是被教导。可能会让他更封闭。' },
+      { text: '我知道你压力大，要不要先回家休息几天，调整一下状态？', score: [4,6,5,5,5], feedback: '关注到压力，但"回家"是回避问题，且在危机未评估前不应做任何安排，应先做危机评估。' },
+    ]
+  },
+  {
+    id: 'h4', level: 'high', type: 'discipline',
+    emoji: '📝', title: '考试作弊的边界处理',
+    desc: '期中考试发现小强疑似作弊（用手机查题），但证据不充分，家长强烈否认，要求撤销处分。',
+    bg: '高二期中考试，监考老师发现小强（平时成绩中等，本次成绩突然提高40分）桌下有手机痕迹，但未拍到直接证据。学校初步决定成绩无效，家长强烈反对。',
+    goal: '公正处理有争议的考试违规事件，坚守程序正义，与家长进行基于事实的沟通，维护考试公平性。',
+    tips: '①客观陈述所有证据和疑点；②说明学校处理程序；③给学生申辩机会；④坚守规则但留有余地；⑤不因家长压力改变公正立场。',
+    difficulty: '⭐⭐⭐⭐',
+    roleEmoji: '👩', roleName: '小强妈妈', roleDesc: '强势、认为孩子被冤枉的家长',
+    hint: '重点训练：程序正义坚守、压力下的原则立场、与强势家长的公正沟通',
+    dialogue: [
+      { role: 'ai', name: '小强妈妈', text: '你们这是什么调查？就因为桌下有手机就说我孩子作弊？有没有照片？有没有实证？你们凭什么取消他的成绩！我要告到教育局！' },
+    ],
+    options: [
+      { text: '小强妈妈，我完全理解您的愤怒。我们来把所有事实说清楚——监考老师的记录、小强当时的坐位情况、成绩变化，所有证据我都准备好了，我们逐一来看。同时，小强也有权提出申辩，我们会确保程序公正。', score: [9,9,9,8,9], feedback: '理性、有条理地回应，既表达共情，又坚守程序，不被情绪左右，是处理此类事件的范本。' },
+      { text: '家长您别激动，规定就是规定，监考老师发现了就必须处理。', score: [4,4,8,4,5], feedback: '规则意识强，但缺乏对家长情绪的认可和对程序正义的说明，容易引发更大冲突。' },
+      { text: '好好好，我们再重新调查，如果没问题成绩就恢复，您放心。', score: [4,7,3,5,4], feedback: '给家长施压妥协，会破坏考试公平性，也是对其他学生的不公平，会影响教师威信。' },
+    ]
+  }
+];
+
+const ALL_CASES = SCENES; // 案例库复用场景数据
+
+// =============================================
+// 状态管理
+// =============================================
+let currentLevel = 'all';
+let currentSceneFilter = 'all';
+let caseFilterLevel = 'all';
+let caseFilterType = 'all';
+let currentScene = null;
+let chatStep = 0;
+let scores = [50, 50, 50, 50, 50];
+let chatHistory = [];
+let trainHistory = JSON.parse(localStorage.getItem('trainHistory') || '[]');
+let modalScene = null;
+
+// =============================================
+// 页面导航
+// =============================================
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const tabs = { home: 0, practice: 1, cases: 2, history: 3 };
+  document.querySelectorAll('.nav-tab')[tabs[page] ?? 0]?.classList.add('active');
+
+  if (page === 'practice') renderScenes();
+  if (page === 'cases') renderCases();
+  if (page === 'history') renderHistory();
+}
+
+// =============================================
+// 首页 - 选择学段
+// =============================================
+function selectLevel(level) {
+  currentLevel = level;
+  showPage('practice');
+  const names = { primary: '小学阶段 — 情景训练', middle: '初中阶段 — 情景训练', high: '高中阶段 — 情景训练' };
+  document.getElementById('scene-select-title').textContent = names[level] || '选择训练场景';
+  renderScenes();
+}
+
+// =============================================
+// 场景渲染
+// =============================================
+function renderScenes() {
+  let filtered = SCENES;
+  if (currentLevel !== 'all') filtered = filtered.filter(s => s.level === currentLevel);
+  if (currentSceneFilter !== 'all') filtered = filtered.filter(s => s.type === currentSceneFilter);
+
+  const grid = document.getElementById('scene-grid');
+  grid.innerHTML = filtered.map(s => `
+    <div class="scene-card ${s.type}" onclick="openCaseModal('${s.id}', 'start')">
+      <span class="scene-tag">${typeLabel(s.type)}</span>
+      <div class="scene-title">${s.emoji} ${s.title}</div>
+      <div class="scene-desc">${s.desc}</div>
+      <div class="scene-meta">
+        <span class="scene-difficulty">${s.difficulty} · ${levelLabel(s.level)}</span>
+        <button class="scene-start" onclick="event.stopPropagation(); startScene('${s.id}')">开始训练</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterScenes(type, el) {
+  currentSceneFilter = type;
+  document.querySelectorAll('#scene-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderScenes();
+}
+
+function typeLabel(t) {
+  const m = { family: '👨‍👩‍👧 家长沟通', classroom: '🏫 课堂管理', conflict: '⚡ 学生矛盾', discipline: '📋 纪律问题' };
+  return m[t] || t;
+}
+function levelLabel(l) {
+  return { primary: '小学', middle: '初中', high: '高中' }[l] || l;
+}
+
+// =============================================
+// 案例模态框
+// =============================================
+function openCaseModal(id, action) {
+  const scene = SCENES.find(s => s.id === id);
+  if (!scene) return;
+  modalScene = scene;
+  document.getElementById('modal-title').textContent = scene.emoji + ' ' + scene.title;
+  document.getElementById('modal-sub').textContent = scene.desc;
+  document.getElementById('modal-bg').textContent = scene.bg;
+  document.getElementById('modal-goal').textContent = scene.goal;
+  document.getElementById('modal-tips').textContent = scene.tips;
+  document.getElementById('case-modal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('case-modal').classList.remove('show');
+  modalScene = null;
+}
+function startFromModal() {
+  closeModal();
+  if (modalScene) startScene(modalScene.id);
+}
+
+// =============================================
+// 开始场景训练
+// =============================================
+function startScene(id) {
+  currentScene = SCENES.find(s => s.id === id);
+  if (!currentScene) return;
+  chatStep = 0;
+  scores = [60, 60, 60, 60, 60];
+  chatHistory = [];
+
+  document.getElementById('scene-select-view').style.display = 'none';
+  document.getElementById('chat-view').style.display = 'block';
+
+  document.getElementById('chat-scene-name').textContent = currentScene.title;
+  document.getElementById('chat-scene-sub').textContent = levelLabel(currentScene.level) + ' · ' + typeLabel(currentScene.type);
+  document.getElementById('chat-icon').textContent = currentScene.emoji;
+  document.getElementById('chat-role-name').textContent = currentScene.roleName;
+  document.getElementById('chat-role-desc').textContent = currentScene.roleDesc;
+  document.getElementById('hint-text').textContent = currentScene.hint;
+
+  updateScoreDisplay();
+  renderChatMessages();
+  renderOptions();
+}
+
+function backToScenes() {
+  document.getElementById('chat-view').style.display = 'none';
+  document.getElementById('scene-select-view').style.display = 'block';
+  currentScene = null;
+}
+
+// =============================================
+// 聊天渲染
+// =============================================
+function renderChatMessages() {
+  const msgs = document.getElementById('chat-msgs');
+  // 欢迎消息
+  let html = `
+    <div class="msg ai">
+      <div class="msg-avatar">助</div>
+      <div>
+        <div class="msg-name">实训助手</div>
+        <div class="msg-bubble">
+          📍 <strong>场景开始</strong>：${currentScene.bg}<br><br>
+          💡 <em>训练重点：${currentScene.hint}</em><br><br>
+          请根据下方提示选择你的回应方式，或直接输入自己的想法。
+        </div>
+      </div>
+    </div>
+  `;
+  // 显示对话
+  chatHistory.forEach(m => {
+    html += renderMsg(m);
+  });
+  // 首条AI发言
+  if (chatHistory.length === 0 && currentScene.dialogue.length > 0) {
+    const first = currentScene.dialogue[0];
+    html += `
+      <div class="msg ai">
+        <div class="msg-avatar">${currentScene.roleEmoji}</div>
+        <div>
+          <div class="msg-name">${first.name}</div>
+          <div class="msg-bubble">${first.text}</div>
+        </div>
+      </div>
+    `;
+  }
+  msgs.innerHTML = html;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function renderMsg(m) {
+  if (m.role === 'user') {
+    return `
+      <div class="msg user">
+        <div class="msg-avatar">我</div>
+        <div>
+          <div class="msg-name" style="text-align:right">你的回应</div>
+          <div class="msg-bubble">${m.text}</div>
+        </div>
+      </div>
+    `;
+  } else {
+    return `
+      <div class="msg ai">
+        <div class="msg-avatar">${m.avatar || currentScene.roleEmoji}</div>
+        <div>
+          <div class="msg-name">${m.name}</div>
+          <div class="msg-bubble">${m.text}</div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function renderOptions() {
+  const ob = document.getElementById('option-btns');
+  const co = document.getElementById('chat-options');
+  if (chatStep >= currentScene.options.length) {
+    co.innerHTML = '<div style="text-align:center;padding:12px;color:#4b5563;font-size:14px">✅ 本场景对话已完成，点击右侧"结束训练"查看完整报告</div>';
+    return;
+  }
+  const opts = currentScene.options;
+  ob.innerHTML = opts.map((o, i) => `
+    <button class="option-btn" onclick="selectOption(${i})">${String.fromCharCode(65+i)}. ${o.text}</button>
+  `).join('');
+}
+
+function selectOption(idx) {
+  if (!currentScene || chatStep >= currentScene.options.length) return;
+  const opt = currentScene.options[idx];
+  chatHistory.push({ role: 'user', text: opt.text });
+
+  // 更新分数
+  scores = scores.map((s, i) => Math.min(100, Math.max(0, Math.round((s + opt.score[i]) / 2))));
+  updateScoreDisplay();
+  chatStep++;
+
+  // AI反馈
+  const feedback = { role: 'ai', avatar: '🤖', name: '实训助手 · 即时反馈', text: `💬 <strong>分析：</strong>${opt.feedback}` };
+  chatHistory.push(feedback);
+
+  // 如果还有追问
+  const followUps = [
+    `我听到你说的了……（沉默片刻）那你打算具体怎么做？`,
+    `好的，我理解你的意思。那如果我不满意，下一步怎么办？`,
+    `（点头）嗯……你有没有考虑过孩子自己的感受？`,
+    `这个方案我回去想想，你能保证有效果吗？`,
+  ];
+  if (chatStep < 3) {
+    const fu = followUps[chatStep % followUps.length];
+    chatHistory.push({ role: 'ai', avatar: currentScene.roleEmoji, name: currentScene.roleName, text: fu });
+  }
+
+  renderChatMessages();
+  renderOptions();
+}
+
+function sendCustomMsg() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  chatHistory.push({ role: 'user', text });
+  scores = scores.map(s => Math.min(100, s + Math.floor(Math.random() * 10 - 3)));
+  updateScoreDisplay();
+
+  // AI回应
+  const replies = [
+    '我理解你的出发点……但我还有些顾虑，你能再说详细一点吗？',
+    '（考虑片刻）好，我明白你的意思了。那我们接下来怎么做？',
+    '这个处理方式让我感觉好一些了。谢谢你愿意认真听。',
+  ];
+  const reply = replies[chatHistory.filter(m => m.role === 'user').length % replies.length];
+  chatHistory.push({ role: 'ai', avatar: currentScene.roleEmoji, name: currentScene.roleName, text: reply });
+
+  input.value = '';
+  chatStep = Math.min(chatStep + 1, currentScene.options.length);
+  renderChatMessages();
+  renderOptions();
+}
+
+function updateScoreDisplay() {
+  const dims = ['s1','s2','s3','s4','s5'];
+  const bars = ['b1','b2','b3','b4','b5'];
+  scores.forEach((s, i) => {
+    document.getElementById(dims[i]).textContent = s + '分';
+    document.getElementById(bars[i]).style.width = s + '%';
+  });
+}
+
+// =============================================
+// 结束对话 - 生成报告
+// =============================================
+function endChat() {
+  if (!currentScene) return;
+  generateReport();
+  const record = {
+    id: Date.now(), sceneId: currentScene.id, title: currentScene.title,
+    level: currentScene.level, type: currentScene.type,
+    scores: [...scores], total: Math.round(scores.reduce((a,b)=>a+b,0)/5),
+    date: new Date().toLocaleString('zh-CN'), turns: chatHistory.filter(m=>m.role==='user').length
+  };
+  trainHistory.unshift(record);
+  localStorage.setItem('trainHistory', JSON.stringify(trainHistory.slice(0, 20)));
+  showPage('report');
+}
+
+// =============================================
+// 生成测评报告
+// =============================================
+function generateReport() {
+  const s = currentScene;
+  const total = Math.round(scores.reduce((a,b)=>a+b,0)/5);
+  const grade = total >= 90 ? '优秀' : total >= 80 ? '良好' : total >= 70 ? '中等' : '待提升';
+  const dimNames = ['沟通技巧','情绪管理','规则执行','学生关怀','危机处理'];
+  const dimColors = ['#3b82f6','#8b5cf6','#10b981','#f59e0b','#ef4444'];
+
+  document.getElementById('report-title').textContent = s.title + ' — 测评报告';
+  document.getElementById('report-meta').textContent = `测评时间：${new Date().toLocaleString('zh-CN')} · 学段：${levelLabel(s.level)} · 场景类型：${typeLabel(s.type)}`;
+  document.getElementById('total-score').textContent = total;
+  document.getElementById('score-grade').textContent = grade;
+  const pct = total + '%';
+  document.getElementById('score-circle').style.setProperty('--pct', total * 3.6 + 'deg');
+  document.getElementById('score-circle').style.background = `conic-gradient(#2563eb 0deg, #2563eb ${total*3.6}deg, #e5e7eb ${total*3.6}deg)`;
+
+  // 维度进度条
+  document.getElementById('overview-dims').innerHTML = dimNames.map((n,i) => `
+    <div class="overview-dim">
+      <div class="ov-label"><span class="ov-name">${n}</span><span class="ov-val">${scores[i]}分</span></div>
+      <div class="ov-bar"><div class="ov-fill" style="width:${scores[i]}%;background:${dimColors[i]};height:100%;border-radius:4px;transition:width .8s"></div></div>
+    </div>
+  `).join('');
+
+  // 亮点
+  const topIdx = [...scores.keys()].sort((a,b)=>scores[b]-scores[a]).slice(0,2);
+  document.getElementById('strength-list').innerHTML = topIdx.map(i => {
+    const tips = [
+      '能够积极倾听家长意见，用温和的语言回应，有效降低了对方的防御情绪。',
+      '在压力情境下保持冷静，没有被激怒，展现了良好的自我情绪调节能力。',
+      '清楚说明了学校规则和处理流程，维护了制度的权威性。',
+      '在处理问题时充分考虑了学生的感受和需求，体现了人文关怀。',
+      '对潜在危机有较好的敏感度，能够快速识别并作出初步应对。'
+    ];
+    return `<div class="strength-item"><span class="item-icon">✅</span><div class="item-text"><strong>${dimNames[i]}（${scores[i]}分）</strong>：${tips[i]}</div></div>`;
+  }).join('');
+
+  // 提升空间
+  const lowIdx = [...scores.keys()].sort((a,b)=>scores[a]-scores[b]).slice(0,2);
+  document.getElementById('improve-list').innerHTML = lowIdx.map(i => {
+    const tips = [
+      '沟通时可以更多使用"我理解…""我注意到…"等共情性语言，避免直接给出结论。',
+      '在情绪激动的场景中，建议先给自己3-5秒缓冲，再作出回应，避免即时反应。',
+      '规则执行可以更加灵活，在坚守底线的同时寻找弹性空间，增强可执行性。',
+      '在处理问题的同时，多关注"这件事对学生意味着什么"，增加对学生立场的理解。',
+      '建议学习危机评估的基本框架（如风险分级、SOS模型），提高应急处置准确性。'
+    ];
+    return `<div class="improve-item"><span class="item-icon">📈</span><div class="item-text"><strong>${dimNames[i]}（${scores[i]}分）</strong>：${tips[i]}</div></div>`;
+  }).join('');
+
+  // 专项建议
+  const suggests = [
+    { icon: '📖', title: '理论学习建议', body: '推荐阅读《班级管理艺术》《正面管教》，重点关注非惩罚性纪律管理方法和积极行为支持（PBIS）体系。' },
+    { icon: '🎭', title: '角色扮演练习', body: '建议与同伴进行角色互换练习，一人扮演教师，一人扮演激动家长，在安全环境中练习情绪管理技能。' },
+    { icon: '📝', title: '反思日记习惯', body: '每次实习课后记录3件事：做对了什么、做错了什么、如果重来我会怎么做，持续积累经验。' },
+    { icon: '👥', title: '观察优秀班主任', body: `重点观察资深班主任如何处理"${typeLabel(s.type)}"类问题，记录他们的语言模式和处理节奏。` },
+  ];
+  document.getElementById('suggest-grid').innerHTML = suggests.map(sg => `
+    <div class="suggest-card">
+      <div class="suggest-icon">${sg.icon}</div>
+      <div class="suggest-title">${sg.title}</div>
+      <div class="suggest-body">${sg.body}</div>
+    </div>
+  `).join('');
+
+  // 推荐新场景
+  const other = SCENES.filter(sc => sc.id !== s.id).sort(() => Math.random()-0.5).slice(0,3);
+  const tagColors = ['blue','purple','orange'];
+  document.getElementById('new-scene-grid').innerHTML = other.map((sc,i) => `
+    <div class="new-scene-card" onclick="startScene('${sc.id}')">
+      <span class="ns-tag ${tagColors[i]}">${levelLabel(sc.level)}</span>
+      <div class="ns-title">${sc.emoji} ${sc.title}</div>
+      <div class="ns-desc">${sc.desc.substring(0,50)}…</div>
+    </div>
+  `).join('');
+}
+
+// =============================================
+// 案例库渲染
+// =============================================
+function renderCases() {
+  let filtered = ALL_CASES;
+  if (caseFilterLevel !== 'all') filtered = filtered.filter(s => s.level === caseFilterLevel);
+  if (caseFilterType !== 'all') filtered = filtered.filter(s => s.type === caseFilterType);
+
+  const levelClass = { primary: 'primary-c', middle: 'middle-c', high: 'high-c' };
+  document.getElementById('case-grid').innerHTML = filtered.map(s => `
+    <div class="case-card ${levelClass[s.level]}" onclick="openCaseModal('${s.id}')">
+      <div class="case-top">
+        <span class="case-level-badge">${levelLabel(s.level)}</span>
+        <div class="case-emoji">${s.emoji}</div>
+        <div class="case-title">${s.title}</div>
+      </div>
+      <div class="case-body">
+        <div class="case-type">${typeLabel(s.type)}</div>
+        <div class="case-summary">${s.desc}</div>
+        <div class="case-footer">
+          <span class="case-diff">难度：${s.difficulty}</span>
+          <button class="case-btn" onclick="event.stopPropagation(); startScene('${s.id}'); showPage('practice')">开始训练</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+let _caseFilterLevel = 'all';
+let _caseFilterType = 'all';
+function filterCases(dim, val, el) {
+  if (dim === 'level') {
+    _caseFilterLevel = val;
+    document.querySelectorAll('.case-filter-row .filter-btn').forEach((b, i) => {
+      if (i < 4) b.classList.remove('active');
+    });
+  } else {
+    _caseFilterType = val;
+    document.querySelectorAll('.case-filter-row .filter-btn').forEach((b, i) => {
+      if (i >= 4) b.classList.remove('active');
+    });
+  }
+  el.classList.add('active');
+  caseFilterLevel = _caseFilterLevel;
+  caseFilterType = _caseFilterType;
+  renderCases();
+}
+
+// =============================================
+// 历史记录渲染
+// =============================================
+function renderHistory() {
+  const container = document.getElementById('history-content');
+  if (trainHistory.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <div class="empty-text">暂无训练记录</div>
+        <div class="empty-sub">完成第一次情景训练后，记录将显示在这里</div>
+        <br>
+        <button class="btn-primary" onclick="showPage('practice')" style="margin-top:12px">立即开始训练</button>
+      </div>
+    `;
+    return;
+  }
+  const scoreClass = (s) => s >= 85 ? 'score-a' : s >= 70 ? 'score-b' : 'score-c';
+  const scoreGrade = (s) => s >= 85 ? 'A' : s >= 70 ? 'B' : 'C';
+  container.innerHTML = `
+    <div class="history-list">
+      ${trainHistory.map(h => `
+        <div class="history-item">
+          <div class="history-score-badge ${scoreClass(h.total)}">
+            <div style="font-size:20px;font-weight:900">${h.total}</div>
+            <div style="font-size:11px">${scoreGrade(h.total)}级</div>
+          </div>
+          <div class="history-info">
+            <div class="hi-title">${h.title}</div>
+            <div class="hi-meta">${h.date} · ${levelLabel(h.level)} · ${h.turns}轮对话</div>
+            <div class="hi-tags">
+              <span class="hi-tag">${typeLabel(h.type)}</span>
+              ${h.scores.map((s,i) => `<span class="hi-tag">${['沟通','情绪','规则','关怀','危机'][i]}:${s}</span>`).join('')}
+            </div>
+          </div>
+          <div class="hi-arrow">›</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// =============================================
+// Toast 提示
+// =============================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// =============================================
+// 初始化
+// =============================================
+document.getElementById('chat-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendCustomMsg(); }
+});
+renderScenes();
+renderCases();
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-/* 视图 · 边疆基础教育与校地服务专区（跨角色共享） */
+/* 视图 · 校地协同与教育实习双选专区（跨角色共享） */
 
 FL.views.gateway = function () {
   var langs = ['全部', '中文', '蒙古文', 'English'];
@@ -8,15 +8,15 @@ FL.views.gateway = function () {
   });
 
   return '<div class="page-head">' +
-      '<div><div class="eyebrow">资源层 · 服务面向</div><h1>边疆基础教育与校地服务</h1></div>' +
+      '<div><div class="eyebrow">校地协同 · 教育实习</div><h1>校地协同：教育实习双选</h1></div>' +
       '<div class="head-actions"><a class="btn" href="#/portal">' + FL.icon('home') + '返回门户</a>' +
-        '<button class="btn primary" id="newPack">' + FL.icon('plus') + '新建资源包</button></div>' +
+        '<button class="btn primary" id="newPack">' + FL.icon('plus') + '发起教育实习双选</button></div>' +
     '</div>' +
 
     '<div class="gate-map" style="margin-bottom:16px">' +
       '<div class="gm-img" style="background-image:url(\'assets/gateway.jpg\')"></div>' +
       '<div class="gm-inner">' +
-        '<h4>合作节点</h4><div class="gm-sub">教育实习基地 · 盟市教研单位 · 旗县教学点</div>' +
+        '<h4>双选合作节点</h4><div class="gm-sub">教育实习基地 · 旗县教学点 · 盟市教研单位</div>' +
         '<div class="gate-nodes">' +
           FL.data.gateway.nodes.map(function (n) {
             return '<div class="gate-node"><b>' + n.place + '</b><span>' + n.org + '</span>' +
@@ -27,7 +27,7 @@ FL.views.gateway = function () {
     '</div>' +
 
     '<div class="panel" style="margin-bottom:16px">' +
-      '<div class="panel-head"><h3>教育实习基地与实践学校</h3>' +
+      '<div class="panel-head"><h3>教育实习双选单位</h3>' +
         '<span class="tag line">' + FL.data.affiliates.hospitals.length + ' 所 · 覆盖 12 个盟市</span></div>' +
       '<div class="panel-body tight"><table class="tbl">' +
         '<thead><tr><th>学校</th><th>所在盟市</th><th>类型</th><th>班级数</th><th>指导教师</th><th>实习学生</th><th>特色方向</th></tr></thead><tbody>' +
@@ -128,11 +128,11 @@ FL.mount.gateway = function (root) {
   var np = document.getElementById('newPack');
   np && np.addEventListener('click', function () {
     FL.modal({
-      eyebrow: '新建资源包',
-      title: '资源包必须声明三件事',
-      body: '<dl class="kv"><dt>适用对象</dt><dd>校内 / 教育实习基地 / 少数民族学生 / 旗县教学点</dd>' +
-        '<dt>语种</dt><dd>中文 / 蒙古文 / English</dd><dt>有效期</dt><dd>到期自动回收访问权</dd></dl>' +
-        '<p style="font-size:11.5px;color:var(--faint);margin-top:12px;line-height:1.8">元数据缺任一项不得保存；包含成绩、学情或未脱敏试题的资源将被拦截。</p>',
+      eyebrow: '教育实习双选',
+      title: '发起教育实习双选',
+      body: '<dl class="kv"><dt>实习类型</dt><dd>教育见习 / 教学实习 / 顶岗实习</dd>' +
+        '<dt>双选对象</dt><dd>师范生 / 教育实习基地 / 旗县教学点</dd><dt>双选周期</dt><dd>岗位发布 → 学生报名 → 基地确认</dd></dl>' +
+        '<p style="font-size:11.5px;color:var(--faint);margin-top:12px;line-height:1.8">双选结果将同步至学生个人空间的教育实习板块与指导教师工作台。</p>',
       foot: '<button class="btn primary" data-close>知道了</button>'
     });
   });

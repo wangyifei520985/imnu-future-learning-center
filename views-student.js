@@ -97,11 +97,13 @@ FL.views.portal = function () {
         '<div class="p2ai" data-aipanel="agent" hidden>' +
           '<div class="p2agents">' +
             (FL.data.agents || []).map(function (a) {
-              return '<a class="p2agent is-link agent-tone-1" href="' + a.url + '" target="_blank" rel="noopener">' +
-                '<span class="p2agent-cover" style="background-image:url(\'assets/agents/agent-1.jpg\')">' +
+              var external = /^(http|agents\/)/.test(a.url || '');
+              return '<a class="p2agent is-link agent-tone-1" href="' + FL.esc(a.url || '#') + '"' +
+                  (external ? ' target="_blank" rel="noopener"' : '') + '>' +
+                '<span class="p2agent-cover" style="background-image:url(\'' + FL.esc(a.cover || 'assets/agents/agent-1.jpg') + '\')">' +
                   '<span class="p2agent-cover-copy">' +
                     '<em>智能体</em><b>' + FL.esc(a.name) + '</b>' +
-                    '<span class="p2agent-tags"><i>校级智能体</i><i>学习助手</i><i>师范教育</i></span>' +
+                    '<span class="p2agent-tags">' + (a.tags || ['校级智能体', '学习助手', '师范教育']).map(function (t) { return '<i>' + FL.esc(t) + '</i>'; }).join('') + '</span>' +
                   '</span>' +
                 '</span>' +
                 '<span class="p2agent-body">' +
@@ -153,7 +155,7 @@ FL.views.portal = function () {
       '</section>' +
       '<div class="p2pub">' +
         '<span>公开服务</span>' +
-        '<a href="#/gateway">边疆基础教育与校地服务' + FL.icon('arrow') + '</a>' +
+        '<a href="#/gateway">校地协同：教育实习双选' + FL.icon('arrow') + '</a>' +
       '</div>' +
     '</main>' +
 
@@ -1214,6 +1216,7 @@ FL.views['student/space'] = function () {
     ['tasks', '学习任务', 'check'],
     ['fav', '我的收藏', 'flag'],
     ['stats', '学习数据', 'chart'],
+    ['internship', '教育实习', 'pin', true],
     ['exam', '考证中心', 'target', 'sep'],
     ['outline', '教师资格证考试大纲', 'grid', true],
     ['knowledge', '课程与教材', 'book'],
@@ -1356,6 +1359,88 @@ FL.views['student/space'] = function () {
       '</div>';
   }
 
+  function internshipHTML() {
+    var bases = FL.data.affiliates.hospitals.slice(0, 4);
+    var tasks = [
+      { title: '教育见习听课记录（第 6 周）', due: '2026-12-09 截止', state: '待提交' },
+      { title: '微格教学试讲 · 10 分钟片段', due: '2026-12-12 截止', state: '待提交' },
+      { title: '教学设计作业 · 《背影》第 2 课时', due: '2026-12-03 截止', state: '已完成' },
+      { title: '教育实习心得（第一阶段）', due: '2026-11-28 截止', state: '已完成' }
+    ];
+
+    return '<section class="sp-hello sp-hello-ol">' +
+        '<div>' +
+          '<div class="eyebrow">教育实践 · 校地协同</div>' +
+          '<h2>教育实习</h2>' +
+          '<p>查看双选结果、实习安排、实践任务与过程评价，实习记录同步进入个人成长档案。</p>' +
+        '</div>' +
+        '<a class="btn primary" href="#/gateway">' + FL.icon('pin') + '进入教育实习双选</a>' +
+      '</section>' +
+
+      '<div class="sp-stats">' +
+        [['双选状态', '已匹配', '', '内蒙古师范大学附属中学'],
+         ['实习阶段', '第 6 周', '', '教学实习 · 2026 秋季'],
+         ['任务完成', '4 / 6', '项', '待提交 2 项'],
+         ['综合评分', '88', '分', '指导教师过程评价']].map(function (s) {
+          return '<div class="sp-stat"><span>' + s[0] + '</span>' +
+              '<b>' + s[1] + '<em>' + s[2] + '</em></b>' +
+              '<i>' + s[3] + '</i></div>';
+        }).join('') +
+      '</div>' +
+
+      '<div class="sp-grid">' +
+        '<div class="sp-card sp-card-main">' +
+          '<div class="sp-card-h"><h3>实习任务进度</h3><a class="sp-more" href="#/student/tasks">全部任务' + FL.icon('arrow') + '</a></div>' +
+          '<div class="sp-tasks">' +
+            tasks.map(function (t) {
+              return '<a class="sp-task" href="#/student/tasks">' +
+                  '<span class="tag ' + (t.state === '已完成' ? 'ok' : 'line') + ' sm">' + t.state + '</span>' +
+                  '<span class="sp-task-b"><b>' + FL.esc(t.title) + '</b><em>' + t.due + '</em></span></a>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="sp-card">' +
+          '<div class="sp-card-h"><h3>实习安排</h3><span class="tag line sm">2026 秋季</span></div>' +
+          '<div class="sp-notices">' +
+            [['校内准备', '已完成', '11-10 — 11-14'],
+             ['教育见习', '进行中', '11-17 — 12-12'],
+             ['教学实习', '进行中', '12-15 — 01-16'],
+             ['实习总结', '未开始', '01-19 — 01-23']].map(function (x) {
+              return '<div class="sp-notice"><span class="sp-nd"></span><div><b>' + x[0] + ' · ' + x[1] + '</b><em>' + x[2] + '</em></div></div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="sp-card">' +
+          '<div class="sp-card-h"><h3>双选单位</h3><a class="sp-more" href="#/gateway">查看全部' + FL.icon('arrow') + '</a></div>' +
+          '<div class="sp-tasks">' +
+            bases.map(function (b) {
+              return '<a class="sp-task" href="#/gateway">' +
+                  '<span class="tag line sm">' + b.type + '</span>' +
+                  '<span class="sp-task-b"><b>' + FL.esc(b.name) + '</b><em>' + b.county + ' · ' + b.focus + '</em></span></a>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+
+        '<div class="sp-card">' +
+          '<div class="sp-card-h"><h3>实习评价</h3><span class="tag ok sm">过程性评价</span></div>' +
+          '<div class="sp-outline-preview">' +
+            [['师德表现', 92], ['教学准备', 86], ['课堂实施', 84], ['反思改进', 88]].map(function (r) {
+              return '<div class="sp-ol-row"><span class="sp-ol-code">' + r[0] + '</span>' +
+                  '<div class="sp-ol-bar"><i style="width:' + r[1] + '%"></i></div>' +
+                  '<span class="sp-ol-num">' + r[1] + '%</span></div>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="sp-note">' +
+        FL.icon('pin') +
+        '<div><b>实习说明</b><p>教育实习双选结果将同步至个人空间；任务提交、指导评价和实习总结统一归档，作为师范生实践能力达成度的重要依据。</p></div>' +
+      '</div>';
+  }
+
   return '<div class="space">' +
       '<header class="sp-top">' +
         '<a class="sp-brand" href="#/portal">' + FL.emblem() +
@@ -1378,7 +1463,7 @@ FL.views['student/space'] = function () {
           '<nav class="sp-nav" aria-label="个人空间导航">' + navHTML() + '</nav>' +
         '</aside>' +
 
-        '<main class="sp-main">' + (tab === 'outline' ? outlineHTML() : homeHTML()) + '</main>' +
+        '<main class="sp-main">' + (tab === 'outline' ? outlineHTML() : tab === 'internship' ? internshipHTML() : homeHTML()) + '</main>' +
       '</div>' +
     '</div>';
 };
@@ -1396,6 +1481,12 @@ FL.mount['student/space'] = function (root) {
       if (key === 'home') {
         FL.state.spaceTab = 'home';
         FL.render();
+        return;
+      }
+      if (key === 'internship') {
+        FL.state.spaceTab = 'internship';
+        FL.render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
       if (key === 'courses') { location.hash = '#/student/courses'; return; }

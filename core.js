@@ -63,7 +63,8 @@ FL.icon = function (name, cls) {
 FL.nav = {
   student: [
     { group: '我的', items: [
-      { id: 'student/home', label: '工作台', icon: 'home' }
+      { id: 'student/home', label: '工作台', icon: 'home' },
+      { id: 'student/space', label: '个人空间', icon: 'user' }
     ]},
     { group: '学习', items: [
       { id: 'student/tasks', label: '学习任务', icon: 'check', badge: '4' },
@@ -143,7 +144,7 @@ FL.titles = {
   'admin/approvals': ['待审批事项', '治理'],
   'admin/resources': ['资源池接入与治理', '基础底座'],
   'admin/data': ['数据与质量报告', '基础底座'],
-  'gateway': ['边疆基础教育与校地服务', '基础底座']
+  'gateway': ['校地协同：教育实习双选', '基础底座']
 };
 
 /* 二级页面归属到一级导航 */

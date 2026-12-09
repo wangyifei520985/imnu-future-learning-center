@@ -900,7 +900,9 @@ FL.data = {
 
   /* 智能体矩阵：挂在「AI 智能体」区；两个大模型挂在「垂域大模型」区（aiModels） */
   agents: [
-    { name: '师小助', tag: '学校 AI 智能体', avatar: 'assets/mascot-shixiaozhu.png', desc: '面向师范生的课程知识问答、教学设计辅助与教研支持，可对接课程与资源库', url: 'https://robot.chaoxing.com/coze?unitId=2062&robotId=c963f20ee6a2433db8ee6c1a2c77c64c' }
+    { name: '师小助', tag: '学校 AI 智能体', avatar: 'assets/mascot-shixiaozhu.png', desc: '面向师范生的课程知识问答、教学设计辅助与教研支持，可对接课程与资源库', url: 'https://robot.chaoxing.com/coze?unitId=2062&robotId=c963f20ee6a2433db8ee6c1a2c77c64c', cover: 'assets/agents/agent-1.jpg', tags: ['校级智能体', '学习助手', '师范教育'] },
+    { name: '三笔一话', tag: '师范生技能训练智能体', desc: '面向三笔字与普通话考证训练，提供书写诊断、发音测评、训练任务与改进建议', url: '#/student/skills', cover: 'assets/agents/agent-4.jpg', tags: ['三笔字', '普通话', '教学技能'] },
+    { name: '班级管理实训助手', tag: '情境实训智能体', desc: '面向班级管理情境实训，提供案例演练、冲突处置、策略生成与复盘反馈', url: 'agents/classroom-management.html', cover: 'assets/agents/agent-2.jpg', tags: ['班级管理', '情境实训', '教育实践'] }
   ],
 
   /* 个人空间：教师资格证考试大纲（原执医考试大纲位） */
@@ -988,7 +990,7 @@ FL.data.searchIndex = (function () {
   FL.data.evaluation.majors.forEach(function (m) {
     out.push({ title: m.name + ' · 专业评估', type: '专业', sub: m.college + ' · ' + m.review, href: '#/admin/evaluation' });
   });
-  ['四类教师资格考试', '证书图谱', '题库建设', '模拟考试', '错题本', '复习计划', '通过率分析', '教学技能实训', '边疆教育服务', '科研导航', '智慧备课', '考证与课程关联', '出题与批阅', '教学班管理', '教学运行数据', '专业建设与评估', '待审批事项', '待办与提醒', '区域教育专题', '民族教育资源'].forEach(function (t) {
+  ['四类教师资格考试', '证书图谱', '题库建设', '模拟考试', '错题本', '复习计划', '通过率分析', '教学技能实训', '校地协同：教育实习双选', '科研导航', '智慧备课', '考证与课程关联', '出题与批阅', '教学班管理', '教学运行数据', '专业建设与评估', '待审批事项', '待办与提醒', '区域教育专题', '民族教育资源'].forEach(function (t) {
     var href = '#/student/exam';
     if (t === '证书图谱') href = '#/student/graph';
     if (t === '模拟考试') href = '#/student/mock';
