@@ -153,6 +153,56 @@ FL.views.portal = function () {
           '</div>' +
         '</div>' +
       '</section>' +
+      '<section class="p2emp" id="employmentMapSection" aria-labelledby="employmentMapTitle">' +
+        '<div class="p2emp-head">' +
+          '<div>' +
+            '<span class="p2emp-kicker">校地协同 · 就业服务</span>' +
+            '<h2 id="employmentMapTitle">师范实习双选就业地图</h2>' +
+          '</div>' +
+          '<p>以就业地区为主线，联动展示教育实习双选岗位、岗位需求与用人单位，支持按自治区内外和核心指标切换。</p>' +
+        '</div>' +
+        '<div class="p2emp-kpis" id="empKpis"></div>' +
+        '<div class="p2emp-toolbar">' +
+          '<div class="p2emp-seg" id="empScope">' +
+            '<button class="on" data-emp-scope="all">全部地区</button>' +
+            '<button data-emp-scope="inner">自治区内</button>' +
+            '<button data-emp-scope="outer">自治区外</button>' +
+          '</div>' +
+          '<div class="p2emp-seg" id="empMetric">' +
+            '<button class="on" data-emp-metric="signed">签约人数</button>' +
+            '<button data-emp-metric="plan">招聘计划</button>' +
+            '<button data-emp-metric="applications">申报人次</button>' +
+          '</div>' +
+          '<button class="p2emp-reset" id="empReset">' + FL.icon('refresh') + '重置</button>' +
+        '</div>' +
+        '<div class="p2emp-grid">' +
+          '<aside class="p2emp-rank">' +
+            '<div class="p2emp-panel-h"><h3>就业地区排名</h3><span id="empRegionCount">14 个地区</span></div>' +
+            '<div class="p2emp-list" id="empRegionList"></div>' +
+          '</aside>' +
+          '<div class="p2emp-mapbox">' +
+            '<div class="p2emp-maphead">' +
+              '<div><span id="empMetricLabel">签约人数</span><b><i id="empMapTotal" data-count="0" data-current="0">0</i><small>人</small></b></div>' +
+              '<div class="p2emp-legend"><span><i class="in"></i>自治区内</span><span><i class="out"></i>自治区外</span></div>' +
+            '</div>' +
+            '<div class="p2emp-map" id="empMap" aria-label="全国就业地区分布地图"></div>' +
+          '</div>' +
+          '<aside class="p2emp-detail">' +
+            '<div class="p2emp-detail-h"><div><span id="empDetailProvince">内蒙古自治区</span><h3 id="empDetailCity">呼和浩特市</h3></div><i id="empDetailScope">自治区内</i></div>' +
+            '<div class="p2emp-detail-nums" id="empDetailNums"></div>' +
+            '<div class="p2emp-detail-sec"><div class="p2emp-detail-t"><b>主要就业岗位</b><span>岗位数量</span></div><div id="empJobBars" class="p2emp-jobbars"></div></div>' +
+            '<div class="p2emp-detail-sec"><div class="p2emp-detail-t"><b>主要就业单位</b><span>岗位记录</span></div><div id="empUnits" class="p2emp-units"></div></div>' +
+          '</aside>' +
+        '</div>' +
+        '<div class="p2emp-table-wrap">' +
+          '<div class="p2emp-table-h"><h3>地区岗位单位明细</h3><span>点击地区可同步地图</span></div>' +
+          '<div class="p2emp-table-scroll"><table class="tbl"><thead><tr><th>就业地区</th><th>招聘计划</th><th>申报人次</th><th>签约人数</th><th>双选岗位</th><th>岗位招聘量</th><th>合作单位</th><th>主要岗位</th></tr></thead><tbody id="empTable"></tbody></table></div>' +
+        '</div>' +
+        '<div class="p2emp-note">' +
+          FL.icon('doc') +
+          '<p>数据来源：签约按地区统计、岗位库、单位库。岗位明细按“教育实习双选”口径归集，地图定位仅用于分布示意。</p>' +
+        '</div>' +
+      '</section>' +
       '<div class="p2pub">' +
         '<span>公开服务</span>' +
         '<a href="#/gateway">校地协同：教育实习双选' + FL.icon('arrow') + '</a>' +
@@ -186,6 +236,245 @@ function portalLogin() {
   });
 }
 
+/* 门户底部：师范实习双选就业地图 */
+FL.bindEmploymentMap = function (root) {
+  var mapEl = document.getElementById('empMap');
+  if (!mapEl || !window.EMPLOYMENT_DATA || !window.CHINA_GEOJSON || !window.echarts) return;
+  var data = window.EMPLOYMENT_DATA;
+  var state = { scope: 'all', metric: 'signed', city: data.regions[0].city };
+  var labels = { signed: '签约人数', plan: '招聘计划', applications: '申报人次' };
+  var center = [111.7492, 40.8426];
+  var chart;
+
+  function fmt(n) { return Number(n || 0).toLocaleString('zh-CN'); }
+  function metric(row) { return Number(row[state.metric] || 0); }
+  function visible() {
+    return data.regions.filter(function (row) {
+      if (state.scope === 'inner') return row.province === '内蒙古自治区';
+      if (state.scope === 'outer') return row.province !== '内蒙古自治区';
+      return true;
+    });
+  }
+  function selected() {
+    var list = visible();
+    return list.filter(function (row) { return row.city === state.city; })[0] || list[0] || data.regions[0];
+  }
+  function animateNumbers(scope) {
+    scope.querySelectorAll('[data-count]').forEach(function (el) {
+      var target = Number(el.getAttribute('data-count') || 0);
+      var from = Number(el.getAttribute('data-current') || 0);
+      var started = 0;
+      function tick(now) {
+        if (!started) started = now;
+        var p = Math.min(1, (now - started) / 850);
+        var eased = 1 - Math.pow(1 - p, 4);
+        el.textContent = fmt(Math.round(from + (target - from) * eased));
+        if (p < 1) el._empFrame = requestAnimationFrame(tick);
+        else {
+          el.setAttribute('data-current', String(target));
+          el.textContent = fmt(target);
+        }
+      }
+      if (el._empFrame) cancelAnimationFrame(el._empFrame);
+      el._empFrame = requestAnimationFrame(tick);
+    });
+  }
+  function kpis() {
+    var items = [
+      ['双选岗位', data.total.jobs, '教育实习双选记录'],
+      ['岗位招聘量', data.total.jobOpenings, '岗位原始招聘需求'],
+      ['申报人次', data.total.applications, '地区签约汇总'],
+      ['签约人数', data.total.signed, '地区签约汇总'],
+      ['合作单位', data.total.units, '岗位记录单位去重'],
+      ['覆盖地区', data.total.regions, '盟市与区外城市']
+    ];
+    var box = document.getElementById('empKpis');
+    box.innerHTML = items.map(function (item) {
+      return '<div class="p2emp-kpi"><span>' + item[0] + '</span><b data-count="' + item[1] + '" data-current="0">0</b><em>' + item[2] + '</em></div>';
+    }).join('');
+    animateNumbers(box);
+  }
+  function renderList() {
+    var rows = visible().slice().sort(function (a, b) { return metric(b) - metric(a); });
+    var max = Math.max.apply(null, rows.map(metric).concat([1]));
+    var box = document.getElementById('empRegionList');
+    document.getElementById('empRegionCount').textContent = rows.length + ' 个地区';
+    box.innerHTML = rows.map(function (row, i) {
+      return '<button class="p2emp-region' + (row.city === selected().city ? ' on' : '') + '" data-emp-city="' + row.city + '">' +
+        '<i>' + (i + 1) + '</i><b>' + row.city + '</b><s data-count="' + metric(row) + '" data-current="0">0</s>' +
+        '<span><em style="width:' + Math.max(5, Math.round(metric(row) / max * 100)) + '%"></em></span></button>';
+    }).join('');
+    animateNumbers(box);
+  }
+  function renderDetail() {
+    var row = selected();
+    document.getElementById('empDetailProvince').textContent = row.province;
+    document.getElementById('empDetailCity').textContent = row.city;
+    document.getElementById('empDetailScope').textContent = row.province === '内蒙古自治区' ? '自治区内' : '自治区外';
+    var box = document.getElementById('empDetailNums');
+    box.innerHTML = [
+      ['签约人数', row.signed], ['招聘计划', row.plan], ['申报人次', row.applications],
+      ['双选岗位', row.jobCount], ['岗位招聘量', row.jobOpenings], ['合作单位', row.unitCount]
+    ].map(function (item) {
+      return '<div><span>' + item[0] + '</span><b data-count="' + item[1] + '" data-current="0">0</b></div>';
+    }).join('');
+    animateNumbers(box);
+    var jmax = Math.max.apply(null, row.topJobs.map(function (j) { return j.value; }).concat([1]));
+    document.getElementById('empJobBars').innerHTML = row.topJobs.slice(0, 8).map(function (j) {
+      return '<div class="p2emp-job"><b title="' + j.name + '">' + j.name + '</b><span><i style="width:' + Math.max(8, Math.round(j.value / jmax * 100)) + '%"></i></span><s>' + j.value + '</s></div>';
+    }).join('');
+    document.getElementById('empUnits').innerHTML = row.topUnits.slice(0, 7).map(function (u) {
+      return '<div class="p2emp-unit"><b title="' + u.name + '">' + u.name + '</b><s>' + u.value + '</s></div>';
+    }).join('');
+  }
+  function renderTable() {
+    var rows = visible().slice().sort(function (a, b) { return b.signed - a.signed; });
+    document.getElementById('empTable').innerHTML = rows.map(function (row) {
+      return '<tr' + (row.city === selected().city ? ' class="on"' : '') + ' data-emp-city="' + row.city + '">' +
+        '<td><b>' + row.city + '</b></td><td class="num">' + fmt(row.plan) + '</td><td class="num">' + fmt(row.applications) + '</td>' +
+        '<td class="num">' + fmt(row.signed) + '</td><td class="num">' + fmt(row.jobCount) + '</td><td class="num">' + fmt(row.jobOpenings) + '</td>' +
+        '<td class="num">' + fmt(row.unitCount) + '</td><td>' + row.topJobs.slice(0, 3).map(function (j) { return j.name; }).join(' · ') + '</td></tr>';
+    }).join('');
+  }
+  function renderMap() {
+    if (!chart) return;
+    var rows = visible();
+    var province = {};
+    rows.forEach(function (row) { province[row.province] = (province[row.province] || 0) + metric(row); });
+    var pData = Object.keys(province).map(function (name) { return { name: name, value: province[name] }; });
+    var max = Math.max.apply(null, rows.map(metric).concat([1]));
+    var sel = selected();
+    var points = rows.filter(function (row) { return row.coord; }).map(function (row) {
+      return {
+        name: row.city,
+        value: row.coord.concat([metric(row)]),
+        row: row,
+        itemStyle: {
+          color: row.province === '内蒙古自治区' ? '#2568b0' : '#c99238',
+          borderColor: row.city === sel.city ? '#fff' : 'rgba(255,255,255,.72)',
+          borderWidth: row.city === sel.city ? 3 : 1.5
+        }
+      };
+    });
+    chart.setOption({
+      animationDuration: 550,
+      tooltip: {
+        trigger: 'item',
+        formatter: function (p) {
+          if (p.seriesType === 'lines') return '';
+          if (p.seriesType === 'effectScatter') return '<b>' + p.data.row.city + '</b><br>' + labels[state.metric] + '：' + fmt(metric(p.data.row));
+          if (p.seriesType === 'map' && p.value != null && !isNaN(p.value)) return '<b>' + p.name + '</b><br>' + labels[state.metric] + '：' + fmt(p.value);
+          return p.name || '';
+        }
+      },
+      geo: {
+        map: 'china',
+        roam: true,
+        zoom: 1.12,
+        layoutCenter: ['51%', '50%'],
+        layoutSize: '98%',
+        label: { show: false },
+        itemStyle: { areaColor: '#edf3f8', borderColor: '#fff', borderWidth: 1 },
+        emphasis: { label: { show: true, color: '#123f72', fontSize: 10 }, itemStyle: { areaColor: '#dceaf6' } }
+      },
+      visualMap: {
+        show: false,
+        min: 0,
+        max: max,
+        inRange: {
+          color: state.metric === 'plan'
+            ? ['#d9eee9', '#79c5be', '#0b726f']
+            : state.metric === 'applications'
+              ? ['#f4e6cf', '#dab472', '#9b671e']
+              : ['#d9eaf7', '#79a8d4', '#174c85']
+        }
+      },
+      series: [
+        { type: 'map', map: 'china', geoIndex: 0, data: pData },
+        {
+          type: 'lines', coordinateSystem: 'geo', silent: true, effect: { show: false },
+          lineStyle: { color: '#70a7d2', opacity: 0.16, width: 1, curveness: 0.16 },
+          data: rows.filter(function (row) { return row.province !== '内蒙古自治区'; }).map(function (row) {
+            return { coords: [center, row.coord], lineStyle: { color: '#70a7d2', opacity: 0.2, curveness: 0.18 } };
+          })
+        },
+        {
+          type: 'effectScatter', coordinateSystem: 'geo', zlevel: 3,
+          rippleEffect: { scale: 2.2, brushType: 'stroke' },
+          symbolSize: function (value) { return Math.max(8, Math.min(30, 7 + Math.sqrt(Number(value[2] || 0)) * 0.65)); },
+          label: { show: true, position: 'right', formatter: '{b}', color: '#36526c', fontSize: 9 },
+          data: points
+        }
+      ]
+    }, true);
+  }
+  function mapSummary() {
+    var total = visible().reduce(function (sum, row) { return sum + metric(row); }, 0);
+    var el = document.getElementById('empMapTotal');
+    document.getElementById('empMetricLabel').textContent = labels[state.metric];
+    el.setAttribute('data-count', String(total));
+    if (!el.hasAttribute('data-current')) el.setAttribute('data-current', '0');
+    animateNumbers(el.parentElement.parentElement);
+  }
+  function renderAll() {
+    mapSummary();
+    renderList();
+    renderDetail();
+    renderTable();
+    renderMap();
+  }
+  function selectCity(city) {
+    var row = data.regions.filter(function (item) { return item.city === city; })[0];
+    if (!row) return;
+    if (state.scope === 'inner' && row.province !== '内蒙古自治区') return;
+    if (state.scope === 'outer' && row.province === '内蒙古自治区') return;
+    state.city = city;
+    renderAll();
+  }
+
+  if (FL._empChart) {
+    try { FL._empChart.dispose(); } catch (e) {}
+  }
+  echarts.registerMap('china', window.CHINA_GEOJSON);
+  chart = echarts.init(mapEl, null, { renderer: 'canvas' });
+  FL._empChart = chart;
+  chart.on('click', function (p) {
+    if (p.seriesType === 'effectScatter' && p.data && p.data.row) selectCity(p.data.row.city);
+    if (p.seriesType === 'map' && p.name) {
+      var row = visible().filter(function (item) { return item.province === p.name; })[0];
+      if (row) selectCity(row.city);
+    }
+  });
+  document.getElementById('empScope').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-emp-scope]'); if (!b) return;
+    state.scope = b.getAttribute('data-emp-scope');
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    if (!visible().some(function (row) { return row.city === state.city; })) state.city = visible()[0].city;
+    renderAll();
+  });
+  document.getElementById('empMetric').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-emp-metric]'); if (!b) return;
+    state.metric = b.getAttribute('data-emp-metric');
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderAll();
+  });
+  document.getElementById('empRegionList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-emp-city]'); if (b) selectCity(b.getAttribute('data-emp-city'));
+  });
+  document.getElementById('empTable').addEventListener('click', function (e) {
+    var r = e.target.closest('[data-emp-city]'); if (r) selectCity(r.getAttribute('data-emp-city'));
+  });
+  document.getElementById('empReset').addEventListener('click', function () {
+    state = { scope: 'all', metric: 'signed', city: data.regions[0].city };
+    document.querySelectorAll('#empScope button').forEach(function (b, i) { b.classList.toggle('on', i === 0); });
+    document.querySelectorAll('#empMetric button').forEach(function (b, i) { b.classList.toggle('on', i === 0); });
+    renderAll();
+  });
+  window.addEventListener('resize', function () { if (chart) chart.resize(); });
+  kpis();
+  renderAll();
+};
+
 FL.mount.portal = function (root) {
   var lg = document.getElementById('pLogin');
   lg && lg.addEventListener('click', portalLogin);
@@ -209,6 +498,7 @@ FL.mount.portal = function (root) {
       p.hidden = p.getAttribute('data-aipanel') !== b.getAttribute('data-ai-tab');
     });
   });
+  FL.bindEmploymentMap(root);
 };
 
 /* ============================================================ 考证中心 */

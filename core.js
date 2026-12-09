@@ -67,6 +67,7 @@ FL.nav = {
     ]},
     { group: '学习', items: [
       { id: 'student/tasks', label: '学习任务', icon: 'check', badge: '4' },
+      { id: 'student/learningplan', label: '个性化学习', icon: 'route', url: 'https://gangwei.chaoxing.com/learningplan/frontv3/trainingProgramHome?fid=2062&subjectid=270069847&enc=df4ca24f2cb1168f02b0b345d179bb73' },
       { id: 'student/knowledge', label: '课程与教材', icon: 'book' },
       { id: 'student/research', label: '科研导航', icon: 'spark' }
     ]},
@@ -584,7 +585,8 @@ function railHTML(role) {
     '<nav class="rail-nav" aria-label="主导航">' +
       groups.map(function (g) {
         return '<div class="rail-group"><span>' + g.group + '</span>' + g.items.map(function (it) {
-          return '<a href="#/' + it.id + '" data-route="' + it.id + '">' + FL.icon(it.icon) +
+          return '<a href="' + (it.url || '#/' + it.id) + '" data-route="' + it.id + '"' +
+            (it.url ? ' target="_blank" rel="noopener"' : '') + '>' + FL.icon(it.icon) +
             '<span>' + it.label + '</span>' + (it.badge ? '<span class="badge-mini">' + it.badge + '</span>' : '') + '</a>';
         }).join('') + '</div>';
       }).join('') +
