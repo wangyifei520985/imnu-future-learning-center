@@ -157,7 +157,7 @@ FL.views.portal = function () {
         '<div class="p2emp-head">' +
           '<span class="p2emp-wing"></span>' +
           '<div class="p2emp-title">' +
-            '<span class="p2emp-kicker">校地协同 · 就业服务</span>' +
+            '<span class="p2emp-kicker">校地协同 · 实习服务</span>' +
             '<h2 id="employmentMapTitle">教育实习双选分布图</h2>' +
           '</div>' +
           '<span class="p2emp-wing"></span>' +
@@ -173,7 +173,7 @@ FL.views.portal = function () {
         '</div>' +
         '<div class="p2emp-grid">' +
           '<aside class="p2emp-rank">' +
-            '<div class="p2emp-panel-h"><h3>就业地区排名</h3><span id="empRegionCount">14 个地区</span></div>' +
+            '<div class="p2emp-panel-h"><h3>实习地区排名</h3><span id="empRegionCount">12 个地区</span></div>' +
             '<div class="p2emp-list" id="empRegionList"></div>' +
           '</aside>' +
           '<div class="p2emp-mapbox">' +
@@ -186,13 +186,13 @@ FL.views.portal = function () {
           '<aside class="p2emp-detail">' +
             '<div class="p2emp-detail-h"><div><span id="empDetailProvince">内蒙古自治区</span><h3 id="empDetailCity">呼和浩特市</h3></div><i id="empDetailScope">自治区内</i></div>' +
             '<div class="p2emp-detail-nums" id="empDetailNums"></div>' +
-            '<div class="p2emp-detail-sec"><div class="p2emp-detail-t"><b>主要就业岗位</b><span>岗位数量</span></div><div id="empJobBars" class="p2emp-jobbars"></div></div>' +
-            '<div class="p2emp-detail-sec"><div class="p2emp-detail-t"><b>主要就业单位</b><span>岗位记录</span></div><div id="empUnits" class="p2emp-units"></div></div>' +
+            '<div class="p2emp-detail-sec"><div class="p2emp-detail-t"><b>主要实习岗位</b><span>岗位数量</span></div><div id="empJobBars" class="p2emp-jobbars"></div></div>' +
+            '<div class="p2emp-detail-sec"><div class="p2emp-detail-t"><b>主要实习单位</b><span>岗位记录</span></div><div id="empUnits" class="p2emp-units"></div></div>' +
           '</aside>' +
         '</div>' +
         '<div class="p2emp-graph-wrap">' +
-          '<div class="p2emp-graph-axis"><span>就业地区</span><span>就业岗位</span><span>就业单位</span></div>' +
-          '<div class="p2emp-graph" id="empGraph" aria-label="地区、岗位与单位关联图谱"></div>' +
+          '<div class="p2emp-graph-axis"><span>实习地区</span><span>实习岗位</span><span>实习单位</span></div>' +
+          '<div class="p2emp-graph" id="empGraph" aria-label="实习地区、实习岗位与实习单位关联图谱"></div>' +
         '</div>' +
       '</section>' +
       '<div class="p2pub">' +
@@ -228,7 +228,7 @@ function portalLogin() {
   });
 }
 
-/* 门户底部：师范实习双选就业地图 */
+/* 门户底部：教育实习双选分布图 */
 FL.bindEmploymentMap = function (root) {
   var mapEl = document.getElementById('empMap');
   var graphEl = document.getElementById('empGraph');
@@ -410,24 +410,18 @@ FL.bindEmploymentMap = function (root) {
       tooltip: {
         formatter: function (p) {
           if (p.dataType === 'edge') return '';
-          var cat = p.data.category === 0 ? '就业地区' : p.data.category === 1 ? '就业岗位' : '就业单位';
+          var cat = p.data.category === 0 ? '实习地区' : p.data.category === 1 ? '实习岗位' : '实习单位';
           return p.data.name + '<br>' + cat;
         }
-      },
-      legend: {
-        top: 8,
-        left: 'center',
-        data: ['核心地区', '就业岗位', '就业单位'],
-        textStyle: { color: '#5b7089', fontSize: 10 }
       },
       series: [{
         type: 'graph',
         layout: 'none',
         coordinateSystem: undefined,
         categories: [
-          { name: '核心地区', itemStyle: { color: '#1b3f7a' } },
-          { name: '就业岗位', itemStyle: { color: '#16939d' } },
-          { name: '就业单位', itemStyle: { color: '#5c83bd' } }
+          { name: '实习地区', itemStyle: { color: '#1b3f7a' } },
+          { name: '实习岗位', itemStyle: { color: '#16939d' } },
+          { name: '实习单位', itemStyle: { color: '#5c83bd' } }
         ],
         data: nodes,
         links: links,
