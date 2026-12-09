@@ -72,7 +72,6 @@ FL.nav = {
     ]},
     { group: '考证', items: [
       { id: 'student/exam', label: '考证中心', icon: 'target', badge: '3' },
-      { id: 'student/internship', label: '教育实习', icon: 'pin' },
       { id: 'student/graph', label: '证书图谱', icon: 'route' },
       { id: 'student/mock', label: '模拟考试', icon: 'clock' },
       { id: 'student/skills', label: '教学技能', icon: 'tool' },
@@ -118,7 +117,6 @@ FL.titles = {
   'student/space': ['个人空间', '我的'],
   'student/home': ['个人工作台', '我的'],
   'student/exam': ['考证中心', '考证'],
-  'student/internship': ['教育实习', '考证'],
   'student/graph': ['证书图谱', '考证'],
   'student/mock': ['模拟考试', '考证'],
   'student/wrong': ['错题本与复习计划', '考证'],
