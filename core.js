@@ -731,7 +731,7 @@ function bindShell(app) {
     var open = document.querySelector('.pop[data-role]');
     if (open) { open.remove(); rs.setAttribute('aria-expanded', 'false'); return; }
     var roles = [
-      { k: 'student', label: '学生', desc: '考证与学习', path: 'student/exam' },
+      { k: 'student', label: '学生', desc: '学习与成长', path: 'student/home' },
       { k: 'teacher', label: '教师', desc: '教学与辅导', path: 'teacher/home' },
       { k: 'admin', label: '管理者', desc: '治理与决策', path: 'admin/home' }
     ];

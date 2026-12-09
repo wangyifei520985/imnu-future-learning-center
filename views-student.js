@@ -57,7 +57,7 @@ FL.views.portal = function () {
 
     '<main class="p2main">' +
       '<div class="p2roles">' +
-        roleCard({ key: 'student', name: '学生', en: 'STUDENT', href: 'student/exam',
+        roleCard({ key: 'student', name: '学生', en: 'STUDENT', href: 'student/home',
           desc: '教资考证 · 题库练习<br>错题复习 · 教学技能' }) +
         roleCard({ key: 'teacher', name: '教师', en: 'TEACHER', href: 'teacher/home',
           desc: '课程教学 · 备课出题<br>试卷批阅 · 题库建设' }) +
@@ -180,7 +180,7 @@ function portalLogin() {
   go && go.addEventListener('click', function () {
     FL._modalClose();
     FL.toast('认证通过，正在进入工作台');
-    setTimeout(function () { location.hash = '#/student/exam'; }, 420);
+    setTimeout(function () { location.hash = '#/student/home'; }, 420);
   });
 }
 

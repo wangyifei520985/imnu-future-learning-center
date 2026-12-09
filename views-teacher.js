@@ -2,85 +2,208 @@
 
 /* ============================================================ 教师工作台 */
 FL.views['teacher/home'] = function () {
+  var u = FL.data.user.teacher;
   var cs = FL.data.courses.filter(function (c) { return FL.data.myCourses.indexOf(c.id) > -1; });
   var pend = FL.data.submissions.filter(function (s) { return s.status === 'pending'; });
-  var risk = FL.data.mentees.filter(function (m) { return m.risk !== 'ok'; });
-  var kss = FL.data.classes;
+  var activeTab = FL.state.tbTab || 'prepare';
+  var studentCount = FL.data.classes.reduce(function (n, k) { return n + k.n; }, 0);
 
-  return '<div class="page-head">' +
-      '<div><div class="eyebrow">教师 · 个人工作台</div><h1>王雪峰，今天的教学任务</h1></div>' +
-      '<div class="head-actions">' +
-        '<a class="btn" href="#/teacher/prepare">' + FL.icon('edit') + '备课与出题</a>' +
-        '<a class="btn primary" href="#/teacher/grading">' + FL.icon('flag') + '去批阅</a>' +
+  var tasks = [
+    { t: '第 12 周《学习心理》教案草稿', due: '2026-12-09 截止', course: '《现代教育技术应用》', state: '待处理', cover: 'assets/covers/265870010.jpg' },
+    { t: '阅读教学设计批阅 · ' + pend.length + ' 份', due: '2026-12-10 截止', course: '《中国古代文学》', state: '待处理', cover: 'assets/covers/265863820.jpg' },
+    { t: '中学教资 · 学习心理补题', due: '2026-12-10 截止', course: '题库建设任务', state: '进行中', cover: 'assets/covers/266072892.jpg' },
+    { t: '班级薄弱考点教学复盘', due: '2026-12-12 截止', course: '2023 级汉语言文学 3 班', state: '待查看', cover: 'assets/covers/265947110.jpg' },
+    { t: '课程考点映射补充 · 5 个', due: '2026-12-16 截止', course: '《现代教育技术应用》', state: '待确认', cover: 'assets/covers/267387971.jpg' },
+    { t: '数字教材章节更新', due: '2026-12-05 截止', course: '《人工智能与教育》', state: '已完成', cover: 'assets/covers/266326028.jpg' }
+  ];
+
+  var apps = [
+    ['课程教学', 'book', '#/teacher/courses'],
+    ['智慧备课', 'edit', '#/teacher/prepare'],
+    ['出题组卷', 'layers', '#/teacher/paper'],
+    ['试卷批阅', 'flag', '#/teacher/grading'],
+    ['题库建设', 'list', '#/teacher/bank'],
+    ['考点关联', 'route', '#/teacher/coverage'],
+    ['辅导进度', 'chart', '#/teacher/mentoring'],
+    ['教学班管理', 'user', '#/teacher/classes'],
+    ['课堂分析', 'target', '#/teacher/mentoring'],
+    ['数字人速课', 'play', '#/teacher/prepare'],
+    ['科研导航', 'spark', '#/teacher/research'],
+    ['出题记录', 'doc', '#/teacher/paper']
+  ];
+
+  var chips = [
+    ['教案生成', 'doc'], ['课件制作', 'grid'], ['出题组卷', 'layers'],
+    ['批阅辅助', 'flag'], ['课堂分析', 'chart'], ['更多', 'spark']
+  ];
+
+  var radar = FL.chart({
+    tooltip: {},
+    radar: {
+      center: ['50%', '54%'], radius: '62%',
+      indicator: [
+        { name: '教学设计', max: 100 }, { name: '课堂组织', max: 100 },
+        { name: '数字教学', max: 100 }, { name: '学情分析', max: 100 },
+        { name: '教研创新', max: 100 }, { name: '课程建设', max: 100 }
+      ],
+      axisName: { color: '#6b7d93', fontSize: 10 },
+      splitLine: { lineStyle: { color: '#e6eef9' } },
+      splitArea: { areaStyle: { color: ['#fbfdff', '#f4f8fd'] } },
+      axisLine: { lineStyle: { color: '#e6eef9' } }
+    },
+    series: [{
+      type: 'radar', symbolSize: 4,
+      data: [{ value: [82, 78, 86, 74, 71, 88], name: '教学能力画像',
+        lineStyle: { color: '#3b6fd4', width: 2 },
+        itemStyle: { color: '#3b6fd4' },
+        areaStyle: { color: 'rgba(59,111,212,.18)' } }]
+    }]
+  }, 250);
+
+  return '<div class="wb">' +
+      '<div class="wb-main">' +
+        '<section class="wb-ai">' +
+          '<div class="wb-ai-txt">' +
+            '<h2>教研小助</h2>' +
+            '<div class="wb-tabs">' +
+              [['prepare', '教学备课'], ['class', '课堂运行'], ['mentor', '学情辅导'], ['research', '教研发展']].map(function (t) {
+                return '<button class="wb-tab' + (activeTab === t[0] ? ' on' : '') + '" data-tbt="' + t[0] + '">' + t[1] + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="wb-chips">' +
+              chips.map(function (c) {
+                return '<button class="wb-chip" data-tbchip="' + c[0] + '">' + FL.icon(c[1]) + c[0] + '</button>';
+              }).join('') +
+            '</div>' +
+            '<div class="wb-input">' +
+              '<textarea placeholder="可以向我提出任何问题，例如：根据 3 班薄弱考点生成《学习心理》教学方案" aria-label="向教研小助提问"></textarea>' +
+              '<div class="wb-input-b">' +
+                '<button class="wb-think">' + FL.icon('spark') + '深度思考</button>' +
+                '<div class="wb-input-tools">' +
+                  '<button aria-label="上传图片">' + FL.icon('grid') + '</button>' +
+                  '<button aria-label="上传文件">' + FL.icon('doc') + '</button>' +
+                  '<button aria-label="语音输入">' + FL.icon('play') + '</button>' +
+                  '<button class="wb-send" id="tbSend" aria-label="发送">' + FL.icon('arrow') + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<span class="wb-ai-mascot">' +
+            '<img src="assets/mascot-shixiaozhu.png" alt="教研小助">' +
+            '<em>教研小助</em>' +
+          '</span>' +
+        '</section>' +
+
+        '<section class="wb-block">' +
+          '<div class="wb-block-h"><h3>我的任务</h3><a href="#/teacher/courses">更多' + FL.icon('arrow') + '</a></div>' +
+          '<div class="wb-tasks">' +
+            tasks.map(function (k) {
+              return '<div class="wb-task">' +
+                  '<span class="wb-task-thumb" style="background-image:url(\'' + k.cover + '\')"></span>' +
+                  '<div class="wb-task-b">' +
+                    '<b>' + FL.esc(k.t) + '</b>' +
+                    '<span class="wb-task-meta">' +
+                      '<i class="' + (k.state === '已完成' ? 'done' : 'todo') + '">' + k.state + '</i>' +
+                      '<em>' + k.due + '</em>' +
+                      '<u>' + FL.esc(k.course) + '</u>' +
+                    '</span>' +
+                  '</div>' +
+                '</div>';
+            }).join('') +
+          '</div>' +
+        '</section>' +
+
+        '<section class="wb-block">' +
+          '<div class="wb-block-h">' +
+            '<h3>应用中心</h3>' +
+            '<div class="wb-app-tabs">' +
+              ['常用', '最近使用', '教学管理'].map(function (t, i) {
+                return '<button class="' + (i === 2 ? 'on' : '') + '">' + t + '</button>';
+              }).join('') +
+            '</div>' +
+            '<a href="#/teacher/courses">更多' + FL.icon('arrow') + '</a>' +
+          '</div>' +
+          '<div class="wb-apps">' +
+            apps.map(function (a, i) {
+              return '<a class="wb-app" href="' + a[2] + '">' +
+                  '<span class="wb-app-ico c' + (i % 6) + '">' + FL.icon(a[1]) + '</span>' +
+                  '<b>' + a[0] + '</b></a>';
+            }).join('') +
+          '</div>' +
+        '</section>' +
       '</div>' +
-    '</div>' +
 
-    '<div class="kpi-row" style="margin-bottom:16px">' +
-      '<div class="kpi"><div class="k-label">本学期课程</div><div class="k-value">' + cs.length + '<small>门</small></div>' +
-        '<div class="k-foot">现代教育技术应用 · 人工智能与教育 · 教育心理学</div></div>' +
-      '<div class="kpi"><div class="k-label">待批阅</div><div class="k-value">' + pend.length + '<small>份</small></div>' +
-        '<div class="k-foot"><span class="down">1 份</span> 超过 48 小时</div></div>' +
-      '<div class="kpi"><div class="k-label">题库建设任务</div><div class="k-value">' + FL.data.bankTasks.length + '<small>项</small></div>' +
-        '<div class="k-foot">其中 2 项本月到期</div></div>' +
-      '<div class="kpi"><div class="k-label">辅导预警</div><div class="k-value">' + risk.length + '<small>人</small></div>' +
-        '<div class="k-foot">按最近一次模考判定</div></div>' +
-    '</div>' +
+      '<aside class="wb-side">' +
+        '<section class="wb-card">' +
+          '<div class="wb-profile">' +
+            '<span class="wb-avatar">' + FL.avatarHTML(u) + '</span>' +
+            '<div><b>' + u.name + '</b>' +
+              '<em>教育学院 ｜ 课程负责人</em>' +
+              '<em>教育技术学 ｜ 副教授</em></div>' +
+          '</div>' +
+          '<div class="wb-nums">' +
+            [['本学期课程', cs.length + ' 门'], ['教学班', FL.data.classes.length + ' 个'], ['覆盖学生', studentCount + ' 人'], ['待批阅', pend.length + ' 份']].map(function (n) {
+              return '<div><em>' + n[0] + '</em><b>' + n[1] + '</b></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="wb-credit">' +
+            '<div class="wb-credit-h"><span>课程建设进度</span><b>84%</b></div>' +
+            '<div class="wb-credit-bar"><i style="width:84%"></i></div>' +
+          '</div>' +
+        '</section>' +
 
-    '<div class="grid g-main" style="margin-bottom:16px;align-items:start">' +
-      '<div class="panel"><div class="panel-head"><h3>我的课程</h3><a class="btn ghost sm" href="#/teacher/courses">课程教学</a></div>' +
-        '<div class="panel-body tight"><table class="tbl"><thead><tr><th>课程</th><th>教学班</th><th>考点覆盖</th><th>状态</th></tr></thead><tbody>' +
-          cs.map(function (c) {
-            var r = FL.pct(c.direct, c.points);
-            return '<tr><td><b style="font-weight:600">' + c.name + '</b>' +
-                '<div style="font-size:11px;color:var(--faint)">' + c.type + ' · ' + c.terms + '</div></td>' +
-              '<td class="num">' + c.students + ' 人</td>' +
-              '<td><div style="display:flex;align-items:center;gap:8px"><div class="bar-track" style="width:70px">' +
-                '<i class="' + (r >= 65 ? 'ok' : 'warn') + '" style="width:' + r + '%"></i></div>' +
-                '<span class="mono" style="font-size:11.5px">' + r + '%</span></div></td>' +
-              '<td><span class="tag ok">' + c.state + '</span></td></tr>';
+        '<section class="wb-card">' +
+          '<div class="wb-card-h"><h3>教学能力画像</h3><a href="#/teacher/research">更多' + FL.icon('arrow') + '</a></div>' +
+          '<div class="wb-radar">' + radar + '</div>' +
+          '<div class="wb-ability">' +
+            [['课程建设', 88], ['数字教学', 86], ['教学设计', 82], ['学情分析', 74]].map(function (a) {
+              return '<div class="wb-ability-row"><span>' + a[0] + '</span>' +
+                  '<i class="wb-ability-bar"><em style="width:' + a[1] + '%"></em></i>' +
+                  '<b>' + a[1] + '%</b></div>';
+            }).join('') +
+          '</div>' +
+        '</section>' +
+
+        '<section class="wb-card wb-ai-analysis">' +
+          '<div class="wb-card-h"><h3>AI 教学分析</h3><span class="tag line sm">3 个教学班</span></div>' +
+          '<p class="wb-analysis-tip">近两轮教学数据显示，3 班在「学习心理」与「德育」相关考点上正确率偏低，建议在下周课堂中增加情境化练习。</p>' +
+          '<div class="wb-weak-h">班级薄弱知识点</div>' +
+          [['学习动机理论及其激发策略', 39, '《教育心理学》'],
+           ['德育原则、德育方法与途径', 47, '《现代教育技术应用》'],
+           ['课堂管理与偶发事件的处理', 59, '2023 级汉语言文学 3 班']].map(function (w, i) {
+            return '<div class="wb-weak"><i class="wk' + i + '">' + (i + 1) + '</i>' +
+                '<span>' + w[0] + '</span>' +
+                '<b>掌握率 ' + w[1] + '%</b>' +
+                '<u>' + w[2] + '</u></div>';
           }).join('') +
-        '</tbody></table></div>' +
-      '</div>' +
-      '<div class="panel"><div class="panel-head"><h3>待处理</h3><span class="tag bad">2 项今日</span></div>' +
-        '<div class="list">' +
-          '<a class="list-item" href="#/teacher/grading"><span class="tag bad">批阅</span><div class="li-main">' +
-            '<div class="li-title">阅读教学设计 · ' + pend.length + ' 份待批</div>' +
-            '<div class="li-sub">截止 11 月 17 日 · 已逾期 1 份</div></div></a>' +
-          '<a class="list-item" href="#/teacher/coverage"><span class="tag warn">映射</span><div class="li-main">' +
-            '<div class="li-title">5 个考点待补充课程映射</div>' +
-            '<div class="li-sub">学院审核前不改变覆盖度结论</div></div></a>' +
-          '<a class="list-item" href="#/teacher/prepare"><span class="tag">备课</span><div class="li-main">' +
-            '<div class="li-title">第 12 周 · 学习心理 教案未提交</div>' +
-            '<div class="li-sub">可由智慧备课生成草稿</div></div></a>' +
-        '</div>' +
-      '</div>' +
-    '</div>' +
-
-    '<div class="grid g-main" style="margin-bottom:16px;align-items:start">' +
-      '<div class="panel"><div class="panel-head"><h3>辅导考证预警</h3><a class="btn ghost sm" href="#/teacher/mentoring">全部学生</a></div>' +
-        '<div class="list">' +
-          risk.slice(0, 4).map(function (m) {
-            return '<a class="list-item" href="#/teacher/mentoring">' +
-              '<span class="tag ' + (m.risk === 'bad' ? 'bad' : 'warn') + '">' + m.exam + '</span>' +
-              '<div class="li-main"><div class="li-title">' + m.name + ' · 掌握 ' + m.mastered + ' 个考点</div>' +
-                '<div class="li-sub">薄弱 ' + m.weak + ' 个 · 最近模考 ' + m.score + ' 分 · ' + m.last + '</div></div>' +
-              '<span class="li-val" style="font-size:11px;color:var(--muted)">' + m.signed + '</span></a>';
+          '<div class="wb-weak-h">推荐教学动作</div>' +
+          [['按薄弱考点生成第 12 周教案草稿', 'AI 教研 · 约 2 分钟', 'assets/covers/265870010.jpg', '#/teacher/prepare'],
+           ['学习心理补题与考点映射', '题库任务 · 86 / 120 题', 'assets/covers/266072892.jpg', '#/teacher/bank'],
+           ['班级学情对比与教学复盘', 'AI 分析 · 3 个教学班', 'assets/covers/265947110.jpg', '#/teacher/mentoring']].map(function (r) {
+            return '<a class="wb-rec" href="' + r[3] + '">' +
+                '<span class="wb-rec-thumb" style="background-image:url(\'' + r[2] + '\')"></span>' +
+                '<span class="wb-rec-b"><b>' + r[0] + '</b><em>' + r[1] + '</em></span></a>';
           }).join('') +
-        '</div>' +
-      '</div>' +
-      '<div class="panel"><div class="panel-head"><h3>我的教学班</h3><a class="btn ghost sm" href="#/teacher/classes">教学班管理</a></div>' +
-        '<div class="list">' +
-          kss.map(function (k) {
-            return '<a class="list-item" href="#/teacher/classes">' +
-              '<div class="li-main"><div class="li-title">' + k.name + '</div>' +
-                '<div class="li-sub">' + k.n + ' 人 · 平均分 ' + k.avg + ' · 通过率 ' + k.pass + '%</div></div>' +
-              '<span class="tag ok sm">' + k.trend + '</span></a>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-    '</div>' +
+        '</section>' +
+      '</aside>' +
+    '</div>';
+};
 
-    FL.aiStrip('teacher');
+FL.mount['teacher/home'] = function (root) {
+  root.querySelectorAll('[data-tbt]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      FL.state.tbTab = b.getAttribute('data-tbt');
+      FL.render();
+    });
+  });
+  root.querySelectorAll('[data-tbchip]').forEach(function (b) {
+    b.addEventListener('click', function () { FL.toast('教研小助：' + b.getAttribute('data-tbchip') + '（演示）'); });
+  });
+  var send = document.getElementById('tbSend');
+  send && send.addEventListener('click', function () {
+    var ta = root.querySelector('.wb-input textarea');
+    FL.toast(ta && ta.value.trim() ? '已发送给教研小助（演示）' : '请输入问题后再发送');
+  });
 };
 
 /* ============================================================ 课程教学 */
